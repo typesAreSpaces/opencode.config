@@ -1,0 +1,202 @@
+{
+  "provider": {
+    "ollama": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Ollama (Callisto)",
+      "options": {
+        "baseURL": "http://127.0.0.1:11435/v1",
+        "timeout": 3600000,
+        "headerTimeout": 1800000
+      },
+      "models": {
+        "gpt-oss-32k:latest": {
+          "name": "gpt-oss 20B (32k ctx) - fast workhorse, reliable tools (~165 tok/s)",
+          "tool_call": true,
+          "reasoning": true,
+          "limit": {
+            "context": 32768,
+            "output": 8192
+          },
+          "variants": {
+            "low": {
+              "reasoningEffort": "low"
+            }
+          }
+        },
+        "qwen3.8-64k:latest": {
+          "name": "Qwen3.8 27B (64k ctx) - deep reasoning, reviews, long docs (~19 tok/s)",
+          "tool_call": true,
+          "reasoning": true,
+          "attachment": true,
+          "modalities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 65536,
+            "output": 24576
+          },
+          "variants": {
+            "fast": {
+              "reasoningEffort": "none"
+            },
+            "think": {
+              "reasoningEffort": "medium"
+            },
+            "deep": {
+              "reasoningEffort": "xhigh"
+            }
+          }
+        },
+        "qwen3.8-32k:latest": {
+          "name": "Qwen3.8 27B (32k ctx) - research, hard coding (~19 tok/s)",
+          "tool_call": true,
+          "reasoning": true,
+          "attachment": true,
+          "modalities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 32768,
+            "output": 8192
+          },
+          "variants": {
+            "fast": {
+              "reasoningEffort": "none"
+            },
+            "think": {
+              "reasoningEffort": "medium"
+            },
+            "deep": {
+              "reasoningEffort": "xhigh"
+            }
+          }
+        },
+        "mimo-v2.6-64k:latest": {
+          "name": "MiMo V2.6 9B (64k ctx) - fastest, quick Q&A; unreliable tool args (~130 tok/s)",
+          "tool_call": true,
+          "reasoning": true,
+          "attachment": true,
+          "modalities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 65536,
+            "output": 16384
+          }
+        }
+      }
+    },
+    "llamacpp": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "llama.cpp (Callisto)",
+      "options": {
+        "baseURL": "http://127.0.0.1:8080/v1",
+        "timeout": 3600000,
+        "headerTimeout": 1800000
+      },
+      "models": {
+        "qwen4-35b-a3b": {
+          "name": "Qwen4 35B-A3B (64k ctx) - agentic coding (~110-120 tok/s)",
+          "tool_call": true,
+          "reasoning": true,
+          "interleaved": {
+            "field": "reasoning_content"
+          },
+          "limit": {
+            "context": 65536,
+            "output": 16384
+          },
+          "variants": {
+            "fast": {
+              "reasoningEffort": "none"
+            },
+            "low": {
+              "reasoningEffort": "low"
+            },
+            "think": {
+              "reasoningEffort": "high"
+            },
+            "deep": {
+              "reasoningEffort": "xhigh"
+            }
+          }
+        }
+      }
+    },
+    "llamacpp-inkling": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "llama.cpp Inkling (Callisto)",
+      "options": {
+        "baseURL": "http://127.0.0.1:8081/v1",
+        "timeout": 3600000,
+        "headerTimeout": 1800000
+      },
+      "models": {
+        "inkling-2-mini": {
+          "name": "Inkling 2 Mini 26B-A5B (64k ctx) - code review (~90-115 tok/s)",
+          "tool_call": true,
+          "reasoning": true,
+          "limit": {
+            "context": 65536,
+            "output": 16384
+          }
+        }
+      }
+    },
+    "basalt": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Basalt (Callisto)",
+      "options": {
+        "baseURL": "http://127.0.0.1:8082/v1",
+        "timeout": 3600000,
+        "headerTimeout": 1800000
+      },
+      "models": {
+        "qwen4-basalt": {
+          "name": "Qwen4 35B-A3B on Basalt (64k ctx)",
+          "tool_call": true,
+          "reasoning": true,
+          "interleaved": {
+            "field": "reasoning_content"
+          },
+          "limit": {
+            "context": 65536,
+            "output": 16384
+          },
+          "variants": {
+            "fast": {
+              "reasoningEffort": "none"
+            },
+            "low": {
+              "reasoningEffort": "low"
+            },
+            "think": {
+              "reasoningEffort": "high"
+            },
+            "deep": {
+              "reasoningEffort": "xhigh"
+            }
+          }
+        }
+      }
+    }
+  }
+}

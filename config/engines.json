@@ -1,0 +1,28 @@
+{
+  "default": "ollama",
+  "plain_overrides": {
+    "codereviewinkling": "llamacpp-inkling/inkling-2-mini"
+  },
+  "engines": {
+    "ollama": {
+      "model": "ollama/gpt-oss-32k:latest",
+      "small_model": "ollama/mimo-v2.6-64k:latest",
+      "agent_model": "ollama/qwen3.8-64k:latest",
+      "overrides": {
+        "research": "ollama/qwen3.8-32k:latest",
+        "codereviewfast": "ollama/gpt-oss-32k:latest",
+        "grammar": "ollama/gpt-oss-32k:latest",
+        "transcribe": "ollama/gpt-oss-32k:latest"
+      }
+    },
+    "qwen4": {
+      "model": "llamacpp/qwen4-35b-a3b"
+    },
+    "inkling": {
+      "model": "llamacpp-inkling/inkling-2-mini"
+    },
+    "basalt": {
+      "model": "basalt/qwen4-basalt"
+    }
+  }
+}

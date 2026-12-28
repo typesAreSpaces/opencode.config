@@ -1,7 +1,6 @@
 ---
-description: Fix bugs and warnings from command output or a specific file in the current project (Qwen3.8 64k, medium reasoning).
+description: Fix bugs and warnings from command output or a specific file in the current project.
 mode: primary
-model: ollama/qwen3.8-64k:latest#think
 color: "#f97316"
 request:
   body:

@@ -2,6 +2,9 @@
   "name": "opencode",
   "private": true,
   "type": "module",
+  "scripts": {
+    "build:config": "node scripts/build-config.mjs"
+  },
   "dependencies": {
     "@opencode-ai/plugin": "1.19.6"
   }

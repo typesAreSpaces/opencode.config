@@ -1,0 +1,32 @@
+{
+  "permission": {
+    "external_directory": "ask",
+    "websearch": "ask",
+    "execute": "deny",
+    "opencode_*": "deny",
+    "automation_*": "deny",
+    "classify": "deny",
+    "generate_*": "deny",
+    "edit": "ask",
+    "bash": {
+      "*": "ask",
+      "rm *": "ask",
+      "curl *": "ask",
+      "wget *": "ask",
+      "sudo *": "deny",
+      "rm -rf *": "deny",
+      "ssh *": "deny",
+      "scp *": "deny",
+      "git push *": "deny"
+    },
+    "webfetch": "ask",
+    "read_pdf": "allow",
+    "read": {
+      "*": "allow",
+      "*.pdf": "deny"
+    },
+    "skill": {
+      "pdf": "deny"
+    }
+  }
+}

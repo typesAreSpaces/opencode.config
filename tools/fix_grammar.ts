@@ -4,9 +4,11 @@ import { homedir } from "node:os"
 import path from "node:path"
 
 // ---- Tunables (env overrides) -------------------------------------------------
-// Same model the agents use, so it is already loaded in Ollama (no reload cost).
+// The launcher supplies an OpenAI-compatible endpoint for llama.cpp and Basalt.
 // Do NOT pass num_ctx: changing it forces Ollama to reload the model.
 const HOST = (process.env.OLLAMA_HOST ?? "http://127.0.0.1:11435").replace(/\/$/, "").replace(/^(?!https?:\/\/)/, "http://")
+const baseURL = process.env.FIXGRAMMAR_BASE_URL?.replace(/\/$/, "")
+const endpoint = baseURL ? `${baseURL}/chat/completions` : `${HOST}/api/chat`
 const MODEL = process.env.FIXGRAMMAR_MODEL ?? "gpt-oss-32k:latest"
 const CONCURRENCY = Number(process.env.FIXGRAMMAR_CONCURRENCY ?? 4) // extra requests just queue if OLLAMA_NUM_PARALLEL is lower
 const CHUNK_CHARS = Number(process.env.FIXGRAMMAR_CHUNK_CHARS ?? 3500) // ~900 tokens per request
@@ -69,28 +71,32 @@ async function fixChunk(text: string, signal: AbortSignal): Promise<string> {
   const trail = text.slice(lead.length).match(/\s*$/)![0]
   const body = text.slice(lead.length, text.length - trail.length)
 
-  const res = await fetch(`${HOST}/api/chat`, {
+  const maxTokens = Math.ceil(body.length / 2.5) + 1024
+  const options = baseURL
+    ? { temperature: 0, max_tokens: maxTokens }
+    : { think: "low", keep_alive: "30m", options: { temperature: 0, num_predict: maxTokens } }
+  const res = await fetch(endpoint, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     signal,
     body: JSON.stringify({
       model: MODEL,
       stream: false,
-      think: "low", // gpt-oss: minimal reasoning = much faster
-      keep_alive: "30m",
-      options: { temperature: 0, num_predict: Math.ceil(body.length / 2.5) + 1024 },
+      ...options,
       messages: [
         { role: "system", content: SYSTEM },
         { role: "user", content: body },
       ],
     }),
   })
-  if (!res.ok) throw new Error(`Ollama ${res.status}: ${(await res.text()).slice(0, 300)}`)
+  if (!res.ok) throw new Error(`${endpoint} returned ${res.status}: ${(await res.text()).slice(0, 300)}`)
   const data: any = await res.json()
-  let out: string = (data?.message?.content ?? "").replace(/^\s*```[^\n]*\n([\s\S]*?)\n```\s*$/, "$1").trim()
+  const message = baseURL ? data.choices?.[0]?.message : data.message
+  const reason = baseURL ? data.choices?.[0]?.finish_reason : data.done_reason
+  const out: string = (message?.content ?? "").replace(/^\s*```[^\n]*\n([\s\S]*?)\n```\s*$/, "$1").trim()
 
   // Sanity guards: a grammar pass should barely change length. Otherwise keep the original.
-  if (!out || data?.done_reason === "length") return text
+  if (!out || reason === "length") return text
   const ratio = out.length / body.length
   if (body.length > 200 ? ratio < 0.85 || ratio > 1.2 : Math.abs(out.length - body.length) > 40) return text
   return lead + out + trail
@@ -184,7 +190,7 @@ function diff(file: string, segs: Seg[], fixed: string[]): { diff: string; chang
 export default tool({
   description:
     "Fix grammar, spelling and typo mistakes in a text file IN PLACE (Markdown, LaTeX, .txt, ...). " +
-    "Does all the work itself in one call (chunks the file and corrects chunks in parallel with gpt-oss). " +
+    "Does all the work itself in one call (chunks the file and corrects chunks in parallel with the selected model). " +
     "Pass the file path directly; do NOT read the file first.",
   args: {
     path: tool.schema.string().describe("Path to the text file, e.g. ~/notes/draft.md"),
@@ -225,7 +231,7 @@ export default tool({
           if (context.abort.aborted) throw e
           failed++
           if (/ECONNREFUSED|fetch failed/i.test(String(e?.cause ?? e?.message ?? e)))
-            throw new Error(`cannot reach Ollama at ${HOST} (is \`ollama serve\` running?)`)
+            throw new Error(`cannot reach the grammar backend at ${endpoint}`)
         }
         context.metadata({ title: `fixgrammar: ${++done}/${todo.length} chunks` })
       })

@@ -1,0 +1,216 @@
+{
+  "agent": {
+    "title": {
+      "disable": true
+    },
+    "research": {
+      "description": "Discuss research and read notes or papers. Write files only when asked.",
+      "mode": "primary",
+      "variant": "think",
+      "prompt": "{file:./prompts/research.md}",
+      "color": "#3b82f6",
+      "permission": {
+        "edit": "ask",
+        "bash": {
+          "*": "deny",
+          "ls *": "allow",
+          "wc *": "allow",
+          "head *": "allow",
+          "grep *": "allow",
+          "pdftotext *": "allow",
+          "pdfinfo *": "allow"
+        },
+        "webfetch": "ask",
+        "read_pdf": "allow",
+        "websearch": "deny"
+      },
+      "temperature": 0.6
+    },
+    "reason": {
+      "description": "Reason through math, proofs and algorithms.",
+      "mode": "primary",
+      "variant": "deep",
+      "prompt": "{file:./prompts/reason.md}",
+      "color": "#a855f7",
+      "permission": {
+        "edit": "deny",
+        "bash": {
+          "*": "deny",
+          "python3 *": "ask",
+          "pdftotext *": "allow",
+          "pdfinfo *": "allow"
+        },
+        "webfetch": "deny",
+        "read_pdf": "allow"
+      },
+      "temperature": 0.6
+    },
+    "reviewfast": {
+      "description": "Review a paper with standard thinking.",
+      "mode": "primary",
+      "variant": "think",
+      "prompt": "{file:./prompts/paper-review.md}",
+      "color": "#f59e0b",
+      "permission": {
+        "edit": "ask",
+        "bash": {
+          "*": "deny",
+          "ls *": "allow",
+          "wc *": "allow",
+          "head *": "allow",
+          "grep *": "allow",
+          "pdftotext *": "allow",
+          "pdfinfo *": "allow"
+        },
+        "webfetch": "ask",
+        "read_pdf": "allow"
+      },
+      "temperature": 0.6
+    },
+    "reviewdeep": {
+      "description": "Review a paper with deep thinking.",
+      "mode": "primary",
+      "variant": "deep",
+      "prompt": "{file:./prompts/paper-review.md}",
+      "color": "#f59e0b",
+      "permission": {
+        "edit": "ask",
+        "bash": {
+          "*": "deny",
+          "ls *": "allow",
+          "wc *": "allow",
+          "head *": "allow",
+          "grep *": "allow",
+          "pdftotext *": "allow",
+          "pdfinfo *": "allow"
+        },
+        "webfetch": "ask",
+        "read_pdf": "allow"
+      },
+      "temperature": 0.6
+    },
+    "codereview": {
+      "description": "Review diffs, branches, commits or files for bugs. Read-only.",
+      "mode": "primary",
+      "variant": "think",
+      "prompt": "{file:./prompts/code-review.md}",
+      "color": "#10b981",
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "permission": {
+        "edit": "deny",
+        "bash": {
+          "*": "deny",
+          "git diff*": "allow",
+          "git show*": "allow",
+          "git log*": "allow",
+          "git status*": "allow",
+          "git branch*": "allow",
+          "git blame*": "allow",
+          "git rev-parse*": "allow",
+          "git merge-base*": "allow",
+          "ls *": "allow",
+          "wc *": "allow",
+          "head *": "allow",
+          "grep *": "allow",
+          "rg *": "allow",
+          "find *": "allow"
+        },
+        "webfetch": "deny",
+        "read_pdf": "allow",
+        "websearch": "deny"
+      }
+    },
+    "codereviewfast": {
+      "description": "Run a quick read-only code review.",
+      "mode": "primary",
+      "prompt": "{file:./prompts/code-review.md}",
+      "color": "#10b981",
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "permission": {
+        "edit": "deny",
+        "bash": {
+          "*": "deny",
+          "git diff*": "allow",
+          "git show*": "allow",
+          "git log*": "allow",
+          "git status*": "allow",
+          "git branch*": "allow",
+          "git blame*": "allow",
+          "git rev-parse*": "allow",
+          "git merge-base*": "allow",
+          "ls *": "allow",
+          "wc *": "allow",
+          "head *": "allow",
+          "grep *": "allow",
+          "rg *": "allow",
+          "find *": "allow"
+        },
+        "webfetch": "deny",
+        "read_pdf": "allow",
+        "websearch": "deny"
+      }
+    },
+    "codereviewinkling": {
+      "description": "Give a second opinion on correctness, idioms and efficiency. Read-only.",
+      "mode": "primary",
+      "prompt": "{file:./prompts/code-review.md}",
+      "color": "#10b981",
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "permission": {
+        "edit": "deny",
+        "bash": {
+          "*": "deny",
+          "git diff*": "allow",
+          "git show*": "allow",
+          "git log*": "allow",
+          "git status*": "allow",
+          "git branch*": "allow",
+          "git blame*": "allow",
+          "git rev-parse*": "allow",
+          "git merge-base*": "allow",
+          "ls *": "allow",
+          "wc *": "allow",
+          "head *": "allow",
+          "grep *": "allow",
+          "rg *": "allow",
+          "find *": "allow"
+        },
+        "webfetch": "deny",
+        "read_pdf": "allow",
+        "websearch": "deny"
+      }
+    },
+    "grammar": {
+      "description": "Fix grammar and typos in place for /fixgrammar.",
+      "mode": "primary",
+      "temperature": 0,
+      "color": "#ec4899",
+      "prompt": "You fix grammar and typos in files by calling the fix_grammar tool. Call fix_grammar exactly once with the path the user gives, without reading or searching for the file first. Then reply with the tool output verbatim and nothing else. If no path is given, ask for one.",
+      "permission": {
+        "*": "deny",
+        "fix_grammar": "allow",
+        "edit": "ask"
+      },
+      "variant": "low"
+    },
+    "transcribe": {
+      "description": "Transcribe speech in an audio file to a .txt next to it with local Whisper. Used by /transcribe.",
+      "mode": "primary",
+      "temperature": 0,
+      "color": "#f59e0b",
+      "prompt": "You turn audio files into text by calling the transcribe tool. Call transcribe exactly once with the path the user gives, without reading or searching for the file first. Only set optional arguments the user asked for: a named spoken language -> language, timestamps or times -> timestamps: true, translate into English -> translate: true, an output name -> output. Then reply with the tool output verbatim and nothing else. If the output file already exists, ask the user whether to overwrite before calling again with overwrite: true. If no path is given, ask for one.",
+      "permission": {
+        "*": "deny",
+        "transcribe": "allow",
+        "edit": "ask"
+      },
+      "variant": "low"
+    },
+    "bugfix": {
+      "variant": "think"
+    }
+  }
+}

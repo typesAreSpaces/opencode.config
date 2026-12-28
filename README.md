@@ -10,7 +10,9 @@ Branches include `macos` (this machine), `callisto` and `main`. The macOS config
 
 | Path                  | What it holds                                                                 |
 |-----------------------|-------------------------------------------------------------------------------|
-| `opencode.json`       | Providers and models, the default model, agents, slash commands, permissions |
+| `opencode.json`       | Generated global configuration read by OpenCode |
+| `config/engines.json` | Engine models, per-agent exceptions, and defaults for plain OpenCode |
+| Other `config/*.json` files | Shared agent definitions, providers, commands, permissions and global settings |
 | `cli.json`            | Terminal UI settings (the theme)                                              |
 | `AGENTS.md`           | Global rules sent to every agent (for example, use `read_pdf` for PDFs)       |
 | `agents/*.md`         | Agents defined in Markdown with front matter (`bugfix`)                       |
@@ -18,6 +20,8 @@ Branches include `macos` (this machine), `callisto` and `main`. The macOS config
 | `tools/*.ts`          | Custom tools: `read_pdf`, `fix_grammar`, `transcribe`, `tts_file`, `voice_clone` |
 | `plugins/local-tools` | Plugin that registers the tools above                                         |
 | `service.json`        | Credentials for the background service. Keep it private.                      |
+
+Edit the matching JSON file in `config/`, then run `make` from this directory. The builder resolves the default engine and writes its agent models into the global configuration. Commit the generated `opencode.json` alongside the source changes so a fresh checkout is ready to use. OpenCode loads Markdown files in `agents/` and prompt references directly.
 
 ## Where the models run
 
@@ -64,27 +68,27 @@ a port forward to the open connection, so there is no new login until
 **Switching engines** is one command. `llm use basalt` while qwen4 is running
 stops llama.cpp, waits for the GPU memory, then starts Basalt.
 
-**What `llm use` changes in opencode** (for that session only; `opencode.json` is
-not edited):
+### Using the same agents on different engines
 
-- `qwen4`, `inkling`, `basalt`: sets `model` and `small_model` to the engine's
-  model.
-- `ollama`: points the `ollama` provider at port 11435. Models and agents stay as
-  configured.
+`llm use` selects the session’s default model, small model and agent models
+from `config/engines.json`. Agent names, prompts, permissions and slash
+commands stay consistent. For example, start `llm use basalt` and run
+`/reviewdeep paper.pdf`, or use the same command in `llm use qwen4`.
 
-The other arguments go to opencode:
+Each engine needs only a `model`. Set `small_model` or `agent_model` when
+their defaults differ, and use `overrides` for individual agents. Ollama
+uses these fields to keep its specialized model choices. A named agent
+variant such as `deep` is applied when the selected model defines it.
+Inkling has no named variants and uses its model defaults.
 
-```sh
-llm use inkling run "Review src/main.c"
-llm use basalt models         # lists basalt/qwen4-basalt
-llm use qwen4 ~/src/project   # start in a directory
-```
+Plain `opencode` uses the engine named by `default`. The
+`plain_overrides` entry keeps the dedicated Inkling reviewer available
+with plain OpenCode. An explicit `llm use` binds that reviewer to the
+selected engine along with the other agents.
 
-Agents keep the model set in `opencode.json`. For example, `research` still asks
-for `ollama/...`. Under `llm use qwen4` that model isn't available, because
-switching engines stops Callisto's Ollama. Use the
-default agent (Build/Plan) with the llama.cpp and Basalt engines, or use
-`llm use ollama` for the Ollama agents.
+`/fixgrammar` sends its editing requests to the session engine through
+Ollama’s native chat API or the llama.cpp/Basalt OpenAI-compatible API.
+`/transcribe` continues to use local Whisper.
 
 Server logs on callisto: `~/.llama-server.log` and `~/.basalt-server.log`. To
 watch a server start, use `ssh callisto tmux attach -t llama` (or `-t basalt`).
@@ -120,7 +124,7 @@ Objects are merged key by key. Set only the keys you want to change.
   service that read its config when it started, and it ignores the variables
   above. `--standalone` gives the session its own private server that reads
   them. `llm use` adds it for you.
-- **Restart after you edit `opencode.json`.** Without `--standalone`, run
+- **Restart after you rebuild the configuration.** Without `--standalone`, run
   `opencode reload`, or `opencode service` to manage the background service.
 
 Examples:
@@ -145,10 +149,10 @@ sources it read, and `opencode debug agents` lists the agents it loaded.
 
 ## 4. Agents and commands
 
-Agents set a model, variant, prompt and permissions. Primary agents defined
-here:
+Agents share prompts, variants and permissions across engines. The table shows
+the model choices for plain OpenCode.
 
-| Agent               | Model                      | Use                                   |
+| Agent               | Plain OpenCode model                      | Use                                   |
 |---------------------|----------------------------|---------------------------------------|
 | `research`          | qwen3.8-32k, `think`       | Discussion, notes and PDFs            |
 | `reason`            | qwen3.8-64k, `deep`        | Maths, proofs, algorithms             |
@@ -159,29 +163,20 @@ here:
 | `bugfix`            | qwen3.8-64k, `think`       | Fix bugs from command output          |
 | `grammar`, `transcribe` | gpt-oss-32k            | Back `/fixgrammar` and `/transcribe`  |
 
-Slash commands (in `opencode.json` under `command`) run an agent with a
+Slash commands (in `config/commands.json` under `command`) run an agent with a
 template: `/reviewfast`, `/reviewdeep`, `/codediff`, `/codereviewdeep`,
 `/codereviewfast`, `/codereviewinkling`, `/fixgrammar`, `/transcribe`.
 
-`codereviewinkling` needs the llama.cpp Inkling server: start it with
-`llm up inkling`. The Ollama agents need `llm use ollama`.
-
 ### Adding an agent
 
-Add one in either form. To make a Markdown agent, add a file to `agents/`. The
-file name is the agent's name:
+Add an entry under `agent` in `config/agents.json`. Put its reusable prompt
+in `prompts/` and reference it with `"prompt": "{file:./prompts/name.md}"`.
+Set `variant` if the role needs a particular thinking level. The engine
+mapping supplies the model automatically.
 
-```markdown
----
-description: Explain unfamiliar code without editing it.
-mode: primary
-model: ollama/gpt-oss-32k:latest
----
-Explain what the code does, step by step. Never edit files.
-```
-
-To add a JSON agent, add it under `agent` in `opencode.json`, and keep long
-prompts in `prompts/` with `"prompt": "{file:./prompts/name.md}"`.
+For a Markdown agent, keep the prompt and front matter in `agents/<name>.md`
+and register the same name in `config/agents.json` with an empty object
+or a variant, as in `bugfix`. Run `make` after either change.
 
 ### Variants (thinking level)
 
@@ -191,7 +186,7 @@ an agent's `"variant"`, with `-m provider/model#variant`, or in the TUI.
 
 ## 5. Adding a model or provider
 
-Add the model under `provider.<name>.models` in `opencode.json`. For an
+Add the model under `provider.<name>.models` in `config/providers.json`. For an
 OpenAI-compatible server, copy an existing provider block, then change
 `baseURL`, the model ID (the server's `--alias`) and `limit.context`. Keep
 `limit.context` the same as the server's context size (`LLAMA_CTX` / `BASALT_CTX`
