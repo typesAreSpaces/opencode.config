@@ -1,19 +1,12 @@
-// OpenCode 2 plugin: the local tools (read_pdf, fix_grammar, transcribe), plus a hook
-// that applies each agent's temperature / top_p / reasoningEffort from opencode.json.
-// (OpenCode 2 keeps those agent fields but does not send them to the model by itself.)
-import readPdf from "./read_pdf"
-import fixGrammar from "./fix_grammar"
-import transcribe from "./transcribe"
+import { tool } from "@opencode-ai/plugin"
+import type { ToolContext } from "@opencode-ai/plugin/tool"
+import read_pdf from "../../tools/read_pdf.ts"
+import fix_grammar from "../../tools/fix_grammar.ts"
+import transcribe from "../../tools/transcribe.ts"
+import tts_file from "../../tools/tts_file.ts"
+import voice_clone from "../../tools/voice_clone.ts"
 
-export type ToolContext = {
-  directory: string
-  worktree?: string
-  readonly abort: AbortSignal
-  metadata(update: Record<string, any>): void
-  ask(request: { permission: string; patterns: string[]; always: string[]; metadata?: Record<string, any> }): Promise<void>
-}
-
-const TOOLS: any[] = [readPdf, fixGrammar, transcribe]
+const localTools = { read_pdf, fix_grammar, transcribe, tts_file, voice_clone }
 
 export default {
   id: "local-tools",
@@ -21,16 +14,19 @@ export default {
     await ctx.tool.transform((editor: any) => {
       // Governed by the "edit" permission, so a deny rule cannot hide it on its own.
       editor.remove("opencode_worktree_remove")
-      for (const t of TOOLS) {
+      for (const [name, t] of Object.entries(localTools)) {
         editor.add({
-          name: t.name,
+          name,
           description: t.description,
-          input: t.input,
+          input: tool.schema.toJSONSchema(tool.schema.object(t.args), { target: "draft-7" }),
           options: { codemode: false }, // list it directly to the model
           async execute(input: any, call: any) {
             const context: ToolContext = {
+              agent: call.agent,
+              messageID: call.messageID,
+              sessionID: call.sessionID,
               directory: ctx.location.directory,
-              worktree: ctx.location.project?.directory,
+              worktree: ctx.location.project?.directory ?? ctx.location.directory,
               get abort() {
                 return call.signal
               },

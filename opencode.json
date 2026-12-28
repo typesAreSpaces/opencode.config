@@ -156,46 +156,10 @@
           }
         }
       }
-    },
-    "basalt": {
-      "npm": "@ai-sdk/openai-compatible",
-      "name": "Basalt (local)",
-      "options": {
-        "baseURL": "http://127.0.0.1:8082/v1",
-        "timeout": 3600000,
-        "headerTimeout": 1800000
-      },
-      "models": {
-        "qwen4-basalt": {
-          "name": "Qwen4 35B-A3B on Basalt (64k ctx)",
-          "tool_call": true,
-          "reasoning": true,
-          "interleaved": {
-            "field": "reasoning_content"
-          },
-          "limit": {
-            "context": 65536,
-            "output": 16384
-          },
-          "variants": {
-            "fast": {
-              "reasoningEffort": "none"
-            },
-            "low": {
-              "reasoningEffort": "low"
-            },
-            "think": {
-              "reasoningEffort": "high"
-            },
-            "deep": {
-              "reasoningEffort": "xhigh"
-            }
-          }
-        }
-      }
     }
   },
   "model": "ollama/gpt-oss-32k:latest",
+  "small_model": "ollama/mimo-v2.6-64k:latest",
   "agent": {
     "title": {
       "disable": true
@@ -203,7 +167,7 @@
     "research": {
       "description": "Research discussion partner (Qwen3.8, medium thinking). Reads notes/PDFs (via read_pdf); writes files only when asked.",
       "mode": "primary",
-      "model": "ollama/qwen3.8-64k:latest",
+      "model": "ollama/qwen3.8-32k:latest",
       "variant": "think",
       "prompt": "{file:./prompts/research.md}",
       "color": "#3b82f6",
@@ -219,7 +183,8 @@
           "pdfinfo *": "allow"
         },
         "webfetch": "ask",
-        "read_pdf": "allow"
+        "read_pdf": "allow",
+        "websearch": "deny"
       },
       "temperature": 0.6
     },
@@ -239,7 +204,6 @@
           "pdfinfo *": "allow"
         },
         "webfetch": "deny",
-        "websearch": "deny",
         "read_pdf": "allow"
       },
       "temperature": 0.6
@@ -319,8 +283,72 @@
           "find *": "allow"
         },
         "webfetch": "deny",
-        "websearch": "deny",
-        "read_pdf": "allow"
+        "read_pdf": "allow",
+        "websearch": "deny"
+      }
+    },
+    "codereviewfast": {
+      "description": "Code reviewer (gpt-oss 20B, 32k ctx) - fast. Read-only: reviews files, diffs, branches, commits for bugs.",
+      "mode": "primary",
+      "model": "ollama/gpt-oss-32k:latest",
+      "prompt": "{file:./prompts/code-review.md}",
+      "color": "#10b981",
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "permission": {
+        "edit": "deny",
+        "bash": {
+          "*": "deny",
+          "git diff*": "allow",
+          "git show*": "allow",
+          "git log*": "allow",
+          "git status*": "allow",
+          "git branch*": "allow",
+          "git blame*": "allow",
+          "git rev-parse*": "allow",
+          "git merge-base*": "allow",
+          "ls *": "allow",
+          "wc *": "allow",
+          "head *": "allow",
+          "grep *": "allow",
+          "rg *": "allow",
+          "find *": "allow"
+        },
+        "webfetch": "deny",
+        "read_pdf": "allow",
+        "websearch": "deny"
+      }
+    },
+    "codereviewinkling": {
+      "description": "Code reviewer, second opinion (Inkling 2 Mini, 32k ctx) - slow, strong on idiomatic/efficient code. Read-only.",
+      "mode": "primary",
+      "model": "llamacpp-inkling/inkling-2-mini",
+      "prompt": "{file:./prompts/code-review.md}",
+      "color": "#10b981",
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "permission": {
+        "edit": "deny",
+        "bash": {
+          "*": "deny",
+          "git diff*": "allow",
+          "git show*": "allow",
+          "git log*": "allow",
+          "git status*": "allow",
+          "git branch*": "allow",
+          "git blame*": "allow",
+          "git rev-parse*": "allow",
+          "git merge-base*": "allow",
+          "ls *": "allow",
+          "wc *": "allow",
+          "head *": "allow",
+          "grep *": "allow",
+          "rg *": "allow",
+          "find *": "allow"
+        },
+        "webfetch": "deny",
+        "read_pdf": "allow",
+        "websearch": "deny"
       }
     },
     "grammar": {
@@ -371,6 +399,16 @@
     "codereviewdeep": {
       "description": "Review a file as it stands, Qwen3.8 medium thinking (slow, thorough): /codereviewdeep path/to/file [focus]",
       "agent": "codereview",
+      "template": "Review the following file as it currently stands: $ARGUMENTS\n(The first word is the file path; anything after it is an optional focus. If no path is given, ask me which file to review instead of guessing.)\n\nThis is a standalone review of the current contents only. Do NOT compare against other versions: do not run git diff, git show, git log or git blame, and do not treat any part of the file as a \"change\". Ignore the diff-gathering steps in your instructions.\n\nRead the whole file with the read tool (in chunks if it is long). Read the definitions it depends on (imports, called functions, referenced lemmas) where needed to judge correctness, but only report findings located in this file. Verify every finding, then write the review in your output format, with the Summary describing what the file does instead of what a change does."
+    },
+    "codereviewfast": {
+      "description": "Review a file as it stands, gpt-oss 20B (fast): /codereviewfast path/to/file [focus]",
+      "agent": "codereviewfast",
+      "template": "Review the following file as it currently stands: $ARGUMENTS\n(The first word is the file path; anything after it is an optional focus. If no path is given, ask me which file to review instead of guessing.)\n\nThis is a standalone review of the current contents only. Do NOT compare against other versions: do not run git diff, git show, git log or git blame, and do not treat any part of the file as a \"change\". Ignore the diff-gathering steps in your instructions.\n\nRead the whole file with the read tool (in chunks if it is long). Read the definitions it depends on (imports, called functions, referenced lemmas) where needed to judge correctness, but only report findings located in this file. Verify every finding, then write the review in your output format, with the Summary describing what the file does instead of what a change does."
+    },
+    "codereviewinkling": {
+      "description": "Review a file as it stands, Inkling 2 Mini second opinion (slow; good at efficiency/idiom issues): /codereviewinkling path/to/file [focus]",
+      "agent": "codereviewinkling",
       "template": "Review the following file as it currently stands: $ARGUMENTS\n(The first word is the file path; anything after it is an optional focus. If no path is given, ask me which file to review instead of guessing.)\n\nThis is a standalone review of the current contents only. Do NOT compare against other versions: do not run git diff, git show, git log or git blame, and do not treat any part of the file as a \"change\". Ignore the diff-gathering steps in your instructions.\n\nRead the whole file with the read tool (in chunks if it is long). Read the definitions it depends on (imports, called functions, referenced lemmas) where needed to judge correctness, but only report findings located in this file. Verify every finding, then write the review in your output format, with the Summary describing what the file does instead of what a change does."
     },
     "fixgrammar": {
