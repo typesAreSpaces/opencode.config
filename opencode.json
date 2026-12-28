@@ -3,9 +3,9 @@
   "provider": {
     "ollama": {
       "npm": "@ai-sdk/openai-compatible",
-      "name": "Ollama (local)",
+      "name": "Ollama (Callisto)",
       "options": {
-        "baseURL": "http://127.0.0.1:11434/v1",
+        "baseURL": "http://127.0.0.1:11435/v1",
         "timeout": 3600000,
         "headerTimeout": 1800000
       },
@@ -102,7 +102,7 @@
     },
     "llamacpp": {
       "npm": "@ai-sdk/openai-compatible",
-      "name": "llama.cpp (local)",
+      "name": "llama.cpp (Callisto)",
       "options": {
         "baseURL": "http://127.0.0.1:8080/v1",
         "timeout": 3600000,
@@ -139,7 +139,7 @@
     },
     "llamacpp-inkling": {
       "npm": "@ai-sdk/openai-compatible",
-      "name": "llama.cpp Inkling (local)",
+      "name": "llama.cpp Inkling (Callisto)",
       "options": {
         "baseURL": "http://127.0.0.1:8081/v1",
         "timeout": 3600000,
@@ -153,6 +153,43 @@
           "limit": {
             "context": 65536,
             "output": 16384
+          }
+        }
+      }
+    },
+    "basalt": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Basalt (Callisto)",
+      "options": {
+        "baseURL": "http://127.0.0.1:8082/v1",
+        "timeout": 3600000,
+        "headerTimeout": 1800000
+      },
+      "models": {
+        "qwen4-basalt": {
+          "name": "Qwen4 35B-A3B on Basalt (64k ctx)",
+          "tool_call": true,
+          "reasoning": true,
+          "interleaved": {
+            "field": "reasoning_content"
+          },
+          "limit": {
+            "context": 65536,
+            "output": 16384
+          },
+          "variants": {
+            "fast": {
+              "reasoningEffort": "none"
+            },
+            "low": {
+              "reasoningEffort": "low"
+            },
+            "think": {
+              "reasoningEffort": "high"
+            },
+            "deep": {
+              "reasoningEffort": "xhigh"
+            }
           }
         }
       }

@@ -6,7 +6,7 @@ import path from "node:path"
 // ---- Tunables (env overrides) -------------------------------------------------
 // Same model the agents use, so it is already loaded in Ollama (no reload cost).
 // Do NOT pass num_ctx: changing it forces Ollama to reload the model.
-const HOST = (process.env.OLLAMA_HOST ?? "http://127.0.0.1:11434").replace(/\/$/, "").replace(/^(?!https?:\/\/)/, "http://")
+const HOST = (process.env.OLLAMA_HOST ?? "http://127.0.0.1:11435").replace(/\/$/, "").replace(/^(?!https?:\/\/)/, "http://")
 const MODEL = process.env.FIXGRAMMAR_MODEL ?? "gpt-oss-32k:latest"
 const CONCURRENCY = Number(process.env.FIXGRAMMAR_CONCURRENCY ?? 4) // extra requests just queue if OLLAMA_NUM_PARALLEL is lower
 const CHUNK_CHARS = Number(process.env.FIXGRAMMAR_CHUNK_CHARS ?? 3500) // ~900 tokens per request
