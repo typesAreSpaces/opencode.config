@@ -28,7 +28,7 @@ Edit the matching JSON file in `config/`, then run `make` from this directory. T
 The models run on callisto. OpenCode on the Mac reaches them through one SSH
 connection, managed by the `llm` command in `~/.config/zsh/scripts/util.sh`.
 
-| Engine    | `llm` name        | Model in OpenCode                 | Port on the Mac | Good for                    |
+| Engine    | Launch profile        | Model in OpenCode                 | Port on the Mac | Good for                    |
 |-----------|-------------------|-----------------------------------|-----------------|-----------------------------|
 | Ollama    | `ollama`          | `ollama/gpt-oss-32k:latest`       | 11435           | Default model, reliable tools |
 |           |                   | `ollama/qwen3.8-64k:latest`       |                 | Reasoning, reviews, long documents |
@@ -55,8 +55,8 @@ llm down                   # stop every engine, close the connection
 
 | Command                      | What it does                                                         |
 |------------------------------|----------------------------------------------------------------------|
-| `llm up <engine>`            | Connects if needed, stops the other engines, starts this one, forwards its port, waits until it answers (up to 3 minutes) |
-| `llm use <engine> [args...]` | `llm up`, then runs opencode with that engine's model for this session |
+| `llm up <profile>`            | Connects if needed, stops the other engines, starts this one, forwards its port, waits until it answers (up to 3 minutes) |
+| `llm use <profile> [args...]` | `llm up`, then runs opencode with that engine's model for this session |
 | `llm status`                 | Whether you are connected, each tunnel's state (`ready`, `tunnel open, server not answering`, `no tunnel`), and on callisto: tmux sessions, loaded Ollama models, listening ports, GPU memory |
 | `llm down`                   | Stops every engine on callisto and closes the connection, which removes all the tunnels |
 
@@ -75,13 +75,13 @@ from `config/engines.json`. Agent names, prompts, permissions and slash
 commands stay consistent. For example, start `llm use basalt` and run
 `/reviewdeep paper.pdf`, or use the same command in `llm use qwen4`.
 
-Each engine needs only a `model`. Set `small_model` or `agent_model` when
+Each launch profile needs only a `model`. Set `small_model` or `agent_model` when
 their defaults differ, and use `overrides` for individual agents. Ollama
 uses these fields to keep its specialized model choices. A named agent
 variant such as `deep` is applied when the selected model defines it.
 Inkling has no named variants and uses its model defaults.
 
-Plain `opencode` uses the engine named by `default`. The
+Plain `opencode` uses the launch profile named by `default`. The
 `plain_overrides` entry keeps the dedicated Inkling reviewer available
 with plain OpenCode. An explicit `llm use` binds that reviewer to the
 selected engine along with the other agents.
@@ -208,8 +208,8 @@ themselves. To approve everything not explicitly denied for one run, pass
 |-----------------------------------------------|---------------------------------------------------------------------|
 | Not sure what is running                      | `llm status`                                                        |
 | `did not become ready` or `exited while starting` | Read the server log on callisto; `ssh callisto tmux attach -t basalt` (or `-t llama`) |
-| `tunnel open, server not answering`           | The engine was stopped, or another engine replaced it; `llm up <engine>` |
-| The connection dropped (Mac slept)            | Run `llm up <engine>` or `llm use <engine>` again; it reconnects    |
+| `tunnel open, server not answering`           | The engine was stopped, or another engine replaced it; `llm up <profile>` |
+| The connection dropped (Mac slept)            | Run `llm up <profile>` or `llm use <profile>` again; it reconnects    |
 | Ollama connection refused on Mac port 11435 | Run `llm use ollama` to start Callisto’s Ollama and open its tunnel |
 | A model or setting is missing in the session  | Run with `--standalone`, or run `opencode reload`                   |
 | `port ... is already in use` on callisto      | Someone else's server holds the port; `llm status` shows the listening ports |
