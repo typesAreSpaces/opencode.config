@@ -1,5 +1,226 @@
 {
+  "agent": {
+    "title": {
+      "disable": true
+    },
+    "research": {
+      "description": "Research discussion partner (Qwen3.8, medium thinking). Reads notes/PDFs (via read_pdf); writes files only when asked.",
+      "mode": "primary",
+      "model": "ollama/qwen3.8-64k:latest",
+      "variant": "think",
+      "prompt": "{file:./prompts/research.md}",
+      "color": "#3b82f6",
+      "permission": {
+        "edit": "ask",
+        "bash": {
+          "*": "deny",
+          "ls *": "allow",
+          "wc *": "allow",
+          "head *": "allow",
+          "grep *": "allow",
+          "pdftotext *": "allow",
+          "pdfinfo *": "allow"
+        },
+        "webfetch": "ask",
+        "read_pdf": "allow"
+      },
+      "temperature": 0.6
+    },
+    "reason": {
+      "description": "Careful step-by-step reasoning for math, proofs, algorithms (Qwen3.8, maximum thinking).",
+      "mode": "primary",
+      "model": "ollama/qwen3.8-64k:latest",
+      "variant": "deep",
+      "prompt": "{file:./prompts/reason.md}",
+      "color": "#a855f7",
+      "permission": {
+        "edit": "deny",
+        "bash": {
+          "*": "deny",
+          "python3 *": "ask",
+          "pdftotext *": "allow",
+          "pdfinfo *": "allow"
+        },
+        "webfetch": "deny",
+        "websearch": "deny",
+        "read_pdf": "allow"
+      },
+      "temperature": 0.6
+    },
+    "reviewfast": {
+      "description": "Structured peer review of a paper (Qwen3.8, medium thinking - faster). Reads PDFs with the read_pdf tool.",
+      "mode": "primary",
+      "model": "ollama/qwen3.8-64k:latest",
+      "variant": "think",
+      "prompt": "{file:./prompts/paper-review.md}",
+      "color": "#f59e0b",
+      "permission": {
+        "edit": "ask",
+        "bash": {
+          "*": "deny",
+          "ls *": "allow",
+          "wc *": "allow",
+          "head *": "allow",
+          "grep *": "allow",
+          "pdftotext *": "allow",
+          "pdfinfo *": "allow"
+        },
+        "webfetch": "ask",
+        "read_pdf": "allow"
+      },
+      "temperature": 0.6
+    },
+    "reviewdeep": {
+      "description": "Structured peer review of a paper (Qwen3.8, maximum thinking - slow, thorough). Reads PDFs with the read_pdf tool.",
+      "mode": "primary",
+      "model": "ollama/qwen3.8-64k:latest",
+      "variant": "deep",
+      "prompt": "{file:./prompts/paper-review.md}",
+      "color": "#f59e0b",
+      "permission": {
+        "edit": "ask",
+        "bash": {
+          "*": "deny",
+          "ls *": "allow",
+          "wc *": "allow",
+          "head *": "allow",
+          "grep *": "allow",
+          "pdftotext *": "allow",
+          "pdfinfo *": "allow"
+        },
+        "webfetch": "ask",
+        "read_pdf": "allow"
+      },
+      "temperature": 0.6
+    },
+    "codereview": {
+      "description": "Code reviewer (Qwen3.8, medium thinking, 64k ctx). Read-only: reviews diffs, branches, commits or paths for bugs.",
+      "mode": "primary",
+      "model": "ollama/qwen3.8-64k:latest",
+      "variant": "think",
+      "prompt": "{file:./prompts/code-review.md}",
+      "color": "#10b981",
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "permission": {
+        "edit": "deny",
+        "bash": {
+          "*": "deny",
+          "git diff*": "allow",
+          "git show*": "allow",
+          "git log*": "allow",
+          "git status*": "allow",
+          "git branch*": "allow",
+          "git blame*": "allow",
+          "git rev-parse*": "allow",
+          "git merge-base*": "allow",
+          "ls *": "allow",
+          "wc *": "allow",
+          "head *": "allow",
+          "grep *": "allow",
+          "rg *": "allow",
+          "find *": "allow"
+        },
+        "webfetch": "deny",
+        "websearch": "deny",
+        "read_pdf": "allow"
+      }
+    },
+    "grammar": {
+      "description": "Fix grammar/typos in a text file in place (gpt-oss 20B, low reasoning). Used by /fixgrammar.",
+      "mode": "primary",
+      "model": "ollama/gpt-oss-32k:latest",
+      "reasoningEffort": "low",
+      "temperature": 0,
+      "color": "#ec4899",
+      "prompt": "You fix grammar and typos in files by calling the fix_grammar tool. Call fix_grammar exactly once with the path the user gives, without reading or searching for the file first. Then reply with the tool output verbatim and nothing else. If no path is given, ask for one.",
+      "permission": {
+        "*": "deny",
+        "fix_grammar": "allow",
+        "edit": "ask"
+      }
+    },
+    "transcribe": {
+      "description": "Transcribe speech in an audio file to a .txt next to it with local Whisper. Used by /transcribe.",
+      "mode": "primary",
+      "model": "ollama/gpt-oss-32k:latest",
+      "reasoningEffort": "low",
+      "temperature": 0,
+      "color": "#f59e0b",
+      "prompt": "You turn audio files into text by calling the transcribe tool. Call transcribe exactly once with the path the user gives, without reading or searching for the file first. Only set optional arguments the user asked for: a named spoken language -> language, timestamps or times -> timestamps: true, translate into English -> translate: true, an output name -> output. Then reply with the tool output verbatim and nothing else. If the output file already exists, ask the user whether to overwrite before calling again with overwrite: true. If no path is given, ask for one.",
+      "permission": {
+        "*": "deny",
+        "transcribe": "allow",
+        "edit": "ask"
+      }
+    }
+  },
+  "command": {
+    "reviewfast": {
+      "description": "Peer-review a paper, medium thinking: /reviewfast path/to/paper.pdf [venue or focus]",
+      "agent": "reviewfast",
+      "template": "Write a full peer review of the paper at: $ARGUMENTS\nRead the entire paper first with the read_pdf tool, about 8 pages per call (firstPage/lastPage), keeping brief notes of key claims, methods and results as you go. Then follow your review structure."
+    },
+    "reviewdeep": {
+      "description": "Peer-review a paper, maximum thinking (slow): /reviewdeep path/to/paper.pdf [venue or focus]",
+      "agent": "reviewdeep",
+      "template": "Write a full peer review of the paper at: $ARGUMENTS\nRead the entire paper first with the read_pdf tool, about 8 pages per call (firstPage/lastPage), keeping brief notes of key claims, methods and results as you go. Then follow your review structure."
+    },
+    "codediff": {
+      "description": "Review a diff for bugs: /codediff [branch | commit | a..b | path] [focus]  (default: uncommitted changes)",
+      "agent": "codereview",
+      "template": "Review the following target: $ARGUMENTS\n(If the target above is empty, review the uncommitted changes in the working tree.)\n\nCurrent repository state:\nBranch: !`git rev-parse --abbrev-ref HEAD`\nStatus:\n!`git status --short`\nUncommitted diff stat:\n!`git diff HEAD --stat`\n\nGather the diff with git yourself (file by file if it is large), read the surrounding code for each hunk, verify every finding, then write the review in your output format."
+    },
+    "codereviewdeep": {
+      "description": "Review a file as it stands, Qwen3.8 medium thinking (slow, thorough): /codereviewdeep path/to/file [focus]",
+      "agent": "codereview",
+      "template": "Review the following file as it currently stands: $ARGUMENTS\n(The first word is the file path; anything after it is an optional focus. If no path is given, ask me which file to review instead of guessing.)\n\nThis is a standalone review of the current contents only. Do NOT compare against other versions: do not run git diff, git show, git log or git blame, and do not treat any part of the file as a \"change\". Ignore the diff-gathering steps in your instructions.\n\nRead the whole file with the read tool (in chunks if it is long). Read the definitions it depends on (imports, called functions, referenced lemmas) where needed to judge correctness, but only report findings located in this file. Verify every finding, then write the review in your output format, with the Summary describing what the file does instead of what a change does."
+    },
+    "fixgrammar": {
+      "description": "Fix grammar and typos in a text file in place (gpt-oss, fast): /fixgrammar path/to/file",
+      "agent": "grammar",
+      "template": "Call fix_grammar with path: $ARGUMENTS"
+    },
+    "transcribe": {
+      "description": "Transcribe an audio file to text, saving a .txt next to it (Whisper): /transcribe path/to/audio [language, timestamps, translate]",
+      "agent": "transcribe",
+      "template": "Call transcribe for: $ARGUMENTS\n(The first word is the audio file path; anything after it is an optional request such as a spoken language, timestamps, or translate to English.)"
+    }
+  },
   "$schema": "https://opencode.ai/config.json",
+  "model": "ollama/gpt-oss-32k:latest",
+  "share": "disabled",
+  "autoupdate": false,
+  "permission": {
+    "external_directory": "ask",
+    "websearch": "ask",
+    "execute": "deny",
+    "opencode_*": "deny",
+    "automation_*": "deny",
+    "classify": "deny",
+    "generate_*": "deny",
+    "edit": "ask",
+    "bash": {
+      "*": "ask",
+      "rm *": "ask",
+      "curl *": "ask",
+      "wget *": "ask",
+      "sudo *": "deny",
+      "rm -rf *": "deny",
+      "ssh *": "deny",
+      "scp *": "deny",
+      "git push *": "deny"
+    },
+    "webfetch": "ask",
+    "read_pdf": "allow",
+    "read": {
+      "*": "allow",
+      "*.pdf": "deny"
+    },
+    "skill": {
+      "pdf": "deny"
+    }
+  },
   "provider": {
     "ollama": {
       "npm": "@ai-sdk/openai-compatible",
@@ -194,226 +415,5 @@
         }
       }
     }
-  },
-  "model": "ollama/gpt-oss-32k:latest",
-  "agent": {
-    "title": {
-      "disable": true
-    },
-    "research": {
-      "description": "Research discussion partner (Qwen3.8, medium thinking). Reads notes/PDFs (via read_pdf); writes files only when asked.",
-      "mode": "primary",
-      "model": "ollama/qwen3.8-64k:latest",
-      "variant": "think",
-      "prompt": "{file:./prompts/research.md}",
-      "color": "#3b82f6",
-      "permission": {
-        "edit": "ask",
-        "bash": {
-          "*": "deny",
-          "ls *": "allow",
-          "wc *": "allow",
-          "head *": "allow",
-          "grep *": "allow",
-          "pdftotext *": "allow",
-          "pdfinfo *": "allow"
-        },
-        "webfetch": "ask",
-        "read_pdf": "allow"
-      },
-      "temperature": 0.6
-    },
-    "reason": {
-      "description": "Careful step-by-step reasoning for math, proofs, algorithms (Qwen3.8, maximum thinking).",
-      "mode": "primary",
-      "model": "ollama/qwen3.8-64k:latest",
-      "variant": "deep",
-      "prompt": "{file:./prompts/reason.md}",
-      "color": "#a855f7",
-      "permission": {
-        "edit": "deny",
-        "bash": {
-          "*": "deny",
-          "python3 *": "ask",
-          "pdftotext *": "allow",
-          "pdfinfo *": "allow"
-        },
-        "webfetch": "deny",
-        "websearch": "deny",
-        "read_pdf": "allow"
-      },
-      "temperature": 0.6
-    },
-    "reviewfast": {
-      "description": "Structured peer review of a paper (Qwen3.8, medium thinking - faster). Reads PDFs with the read_pdf tool.",
-      "mode": "primary",
-      "model": "ollama/qwen3.8-64k:latest",
-      "variant": "think",
-      "prompt": "{file:./prompts/paper-review.md}",
-      "color": "#f59e0b",
-      "permission": {
-        "edit": "ask",
-        "bash": {
-          "*": "deny",
-          "ls *": "allow",
-          "wc *": "allow",
-          "head *": "allow",
-          "grep *": "allow",
-          "pdftotext *": "allow",
-          "pdfinfo *": "allow"
-        },
-        "webfetch": "ask",
-        "read_pdf": "allow"
-      },
-      "temperature": 0.6
-    },
-    "reviewdeep": {
-      "description": "Structured peer review of a paper (Qwen3.8, maximum thinking - slow, thorough). Reads PDFs with the read_pdf tool.",
-      "mode": "primary",
-      "model": "ollama/qwen3.8-64k:latest",
-      "variant": "deep",
-      "prompt": "{file:./prompts/paper-review.md}",
-      "color": "#f59e0b",
-      "permission": {
-        "edit": "ask",
-        "bash": {
-          "*": "deny",
-          "ls *": "allow",
-          "wc *": "allow",
-          "head *": "allow",
-          "grep *": "allow",
-          "pdftotext *": "allow",
-          "pdfinfo *": "allow"
-        },
-        "webfetch": "ask",
-        "read_pdf": "allow"
-      },
-      "temperature": 0.6
-    },
-    "codereview": {
-      "description": "Code reviewer (Qwen3.8, medium thinking, 64k ctx). Read-only: reviews diffs, branches, commits or paths for bugs.",
-      "mode": "primary",
-      "model": "ollama/qwen3.8-64k:latest",
-      "variant": "think",
-      "prompt": "{file:./prompts/code-review.md}",
-      "color": "#10b981",
-      "temperature": 0.6,
-      "top_p": 0.95,
-      "permission": {
-        "edit": "deny",
-        "bash": {
-          "*": "deny",
-          "git diff*": "allow",
-          "git show*": "allow",
-          "git log*": "allow",
-          "git status*": "allow",
-          "git branch*": "allow",
-          "git blame*": "allow",
-          "git rev-parse*": "allow",
-          "git merge-base*": "allow",
-          "ls *": "allow",
-          "wc *": "allow",
-          "head *": "allow",
-          "grep *": "allow",
-          "rg *": "allow",
-          "find *": "allow"
-        },
-        "webfetch": "deny",
-        "websearch": "deny",
-        "read_pdf": "allow"
-      }
-    },
-    "grammar": {
-      "description": "Fix grammar/typos in a text file in place (gpt-oss 20B, low reasoning). Used by /fixgrammar.",
-      "mode": "primary",
-      "model": "ollama/gpt-oss-32k:latest",
-      "reasoningEffort": "low",
-      "temperature": 0,
-      "color": "#ec4899",
-      "prompt": "You fix grammar and typos in files by calling the fix_grammar tool. Call fix_grammar exactly once with the path the user gives, without reading or searching for the file first. Then reply with the tool output verbatim and nothing else. If no path is given, ask for one.",
-      "permission": {
-        "*": "deny",
-        "fix_grammar": "allow",
-        "edit": "ask"
-      }
-    },
-    "transcribe": {
-      "description": "Transcribe speech in an audio file to a .txt next to it with local Whisper. Used by /transcribe.",
-      "mode": "primary",
-      "model": "ollama/gpt-oss-32k:latest",
-      "reasoningEffort": "low",
-      "temperature": 0,
-      "color": "#f59e0b",
-      "prompt": "You turn audio files into text by calling the transcribe tool. Call transcribe exactly once with the path the user gives, without reading or searching for the file first. Only set optional arguments the user asked for: a named spoken language -> language, timestamps or times -> timestamps: true, translate into English -> translate: true, an output name -> output. Then reply with the tool output verbatim and nothing else. If the output file already exists, ask the user whether to overwrite before calling again with overwrite: true. If no path is given, ask for one.",
-      "permission": {
-        "*": "deny",
-        "transcribe": "allow",
-        "edit": "ask"
-      }
-    }
-  },
-  "command": {
-    "reviewfast": {
-      "description": "Peer-review a paper, medium thinking: /reviewfast path/to/paper.pdf [venue or focus]",
-      "agent": "reviewfast",
-      "template": "Write a full peer review of the paper at: $ARGUMENTS\nRead the entire paper first with the read_pdf tool, about 8 pages per call (firstPage/lastPage), keeping brief notes of key claims, methods and results as you go. Then follow your review structure."
-    },
-    "reviewdeep": {
-      "description": "Peer-review a paper, maximum thinking (slow): /reviewdeep path/to/paper.pdf [venue or focus]",
-      "agent": "reviewdeep",
-      "template": "Write a full peer review of the paper at: $ARGUMENTS\nRead the entire paper first with the read_pdf tool, about 8 pages per call (firstPage/lastPage), keeping brief notes of key claims, methods and results as you go. Then follow your review structure."
-    },
-    "codediff": {
-      "description": "Review a diff for bugs: /codediff [branch | commit | a..b | path] [focus]  (default: uncommitted changes)",
-      "agent": "codereview",
-      "template": "Review the following target: $ARGUMENTS\n(If the target above is empty, review the uncommitted changes in the working tree.)\n\nCurrent repository state:\nBranch: !`git rev-parse --abbrev-ref HEAD`\nStatus:\n!`git status --short`\nUncommitted diff stat:\n!`git diff HEAD --stat`\n\nGather the diff with git yourself (file by file if it is large), read the surrounding code for each hunk, verify every finding, then write the review in your output format."
-    },
-    "codereviewdeep": {
-      "description": "Review a file as it stands, Qwen3.8 medium thinking (slow, thorough): /codereviewdeep path/to/file [focus]",
-      "agent": "codereview",
-      "template": "Review the following file as it currently stands: $ARGUMENTS\n(The first word is the file path; anything after it is an optional focus. If no path is given, ask me which file to review instead of guessing.)\n\nThis is a standalone review of the current contents only. Do NOT compare against other versions: do not run git diff, git show, git log or git blame, and do not treat any part of the file as a \"change\". Ignore the diff-gathering steps in your instructions.\n\nRead the whole file with the read tool (in chunks if it is long). Read the definitions it depends on (imports, called functions, referenced lemmas) where needed to judge correctness, but only report findings located in this file. Verify every finding, then write the review in your output format, with the Summary describing what the file does instead of what a change does."
-    },
-    "fixgrammar": {
-      "description": "Fix grammar and typos in a text file in place (gpt-oss, fast): /fixgrammar path/to/file",
-      "agent": "grammar",
-      "template": "Call fix_grammar with path: $ARGUMENTS"
-    },
-    "transcribe": {
-      "description": "Transcribe an audio file to text, saving a .txt next to it (Whisper): /transcribe path/to/audio [language, timestamps, translate]",
-      "agent": "transcribe",
-      "template": "Call transcribe for: $ARGUMENTS\n(The first word is the audio file path; anything after it is an optional request such as a spoken language, timestamps, or translate to English.)"
-    }
-  },
-  "permission": {
-    "external_directory": "ask",
-    "websearch": "ask",
-    "execute": "deny",
-    "opencode_*": "deny",
-    "automation_*": "deny",
-    "classify": "deny",
-    "generate_*": "deny",
-    "edit": "ask",
-    "bash": {
-      "*": "ask",
-      "rm *": "ask",
-      "curl *": "ask",
-      "wget *": "ask",
-      "sudo *": "deny",
-      "rm -rf *": "deny",
-      "ssh *": "deny",
-      "scp *": "deny",
-      "git push *": "deny"
-    },
-    "webfetch": "ask",
-    "read_pdf": "allow",
-    "read": {
-      "*": "allow",
-      "*.pdf": "deny"
-    },
-    "skill": {
-      "pdf": "deny"
-    }
-  },
-  "share": "disabled",
-  "autoupdate": false
+  }
 }
