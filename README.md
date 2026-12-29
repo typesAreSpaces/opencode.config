@@ -4,7 +4,7 @@ This directory is the global OpenCode config. Every `opencode` session reads it,
 wherever it starts. This guide covers which settings live where, and how to run
 OpenCode with different models and settings without editing `opencode.json`.
 
-Branches include `macos` (this machine), `callisto` and `main`. The macOS config defines all four Callisto providers.
+Branches include `macos` (this machine), `callisto` and `main`. The macOS config defines the three Callisto providers: Basalt (Qwen4), Basalt Muse and Ollama.
 
 ## What is in here
 
@@ -28,27 +28,25 @@ Run `make` from this directory after a fresh checkout and after editing a JSON f
 The models run on callisto. OpenCode on the Mac reaches them through one SSH
 connection, managed by the `llm` command in `~/.config/zsh/scripts/util.sh`.
 
-| Engine    | Launch profile        | Model in OpenCode                 | Port on the Mac | Good for                    |
-|-----------|-------------------|-----------------------------------|-----------------|-----------------------------|
-| Ollama    | `ollama`          | `ollama/gpt-oss-32k:latest`       | 11435           | Default model, reliable tools |
-|           |                   | `ollama/qwen3.8-64k:latest`       |                 | Reasoning, reviews, long documents |
-|           |                   | `ollama/qwen3.8-32k:latest`       |                 | Research, hard coding       |
-|           |                   | `ollama/mimo-v2.6-64k:latest`     |                 | Small model, quick Q&A      |
-| llama.cpp | `qwen4`           | `llamacpp/qwen4-35b-a3b`          | 8080            | Agentic coding              |
-| llama.cpp | `inkling`         | `llamacpp-inkling/inkling-2-mini` | 8081            | Code review, second opinion |
-| Basalt    | `basalt`          | `basalt/qwen4-basalt`             | 8082            | Qwen4 on the Basalt engine  |
+| Engine      | Launch profile | Model in OpenCode              | Port on the Mac | Good for                                   |
+|-------------|----------------|--------------------------------|-----------------|--------------------------------------------|
+| Basalt      | `qwen4`        | `basalt/qwen4-basalt`          | 8082            | Default model: everyday coding, quick questions, long sessions |
+| Basalt Muse | `muse`         | `basalt-muse/muse-glimmer-1.5` | 8083            | Hard coding, math, research, reviews, images |
+| Ollama      | `tools`        | `ollama/gpt-oss-32k:latest`    | 11435           | `/fixgrammar` and `/transcribe`            |
 
 The Mac forwards port **11435** to Callisto’s Ollama on **11434**. Plain `opencode` and `fix_grammar` use this forward by default. The grammar tool honors `OLLAMA_HOST` when set.
 
-The GPU holds **one engine at a time**. `llm up` and `llm use` stop the other
+Both Basalt models run in one tmux session on callisto, `basalt`, whose
+`@model` option names the running model. Switching between `qwen4` and `muse`
+runs `basalt-stop` first. The GPU holds **one engine at a time**. `llm up` and `llm use` stop the other
 engines on callisto first, and wait for the GPU memory to be freed.
 
 ## 1. The `llm` command
 
 ```sh
-llm use basalt             # log in, start Basalt, forward 8082, run opencode
-llm use qwen4 run "Fix the failing test in tests/test_io.py"
-llm use ollama             # opencode.json models, served by callisto's Ollama
+llm use qwen4              # log in, start Qwen4 on Basalt, forward 8082, run opencode
+llm use muse run "Fix the failing test in tests/test_io.py"
+llm use tools              # gpt-oss for every agent, served by callisto's Ollama
 llm status                 # connection, tunnels, GPU
 llm down                   # stop every engine, close the connection
 ```
@@ -65,35 +63,34 @@ for your passwords (moons, then callisto). After that, switching engines only ad
 a port forward to the open connection, so there is no new login until
 `llm down`, or until the connection drops (for example, when the Mac sleeps).
 
-**Switching engines** is one command. `llm use basalt` while qwen4 is running
-stops llama.cpp, waits for the GPU memory, then starts Basalt.
+**Switching engines** is one command. `llm use muse` while Qwen4 is running
+stops Basalt, waits for the GPU memory, then starts Basalt with Muse.
 
 ### Using the same agents on different engines
 
 `llm use` selects the session’s default model, small model and agent models
 from `config/engines.json`. Agent names, prompts, permissions and slash
-commands stay consistent. For example, start `llm use basalt` and run
-`/reviewdeep paper.pdf`, or use the same command in `llm use qwen4`.
+commands stay consistent. For example, start `llm use qwen4` and run
+`/reviewdeep paper.pdf`, or use the same command in `llm use muse`.
 
 The research and reason agents can call `z3_solve` for SMT-LIB constraints and `wolfram_eval` for symbolic algebra on the Mac with any configured engine. Wolfram evaluations ask for approval and require a licensed local kernel.
 
 Each launch profile needs only a `model`. Set `small_model` or `agent_model` when
-their defaults differ, and use `overrides` for individual agents. Ollama
-uses these fields to keep its specialized model choices. A named agent
+their defaults differ, and use `overrides` for individual agents. A named agent
 variant such as `deep` is applied when the selected model defines it.
-Inkling has no named variants and uses its model defaults.
 
-Plain `opencode` uses the launch profile named by `default`. The
-`plain_overrides` entry keeps the dedicated Inkling reviewer available
-with plain OpenCode. An explicit `llm use` binds that reviewer to the
-selected engine along with the other agents.
+Plain `opencode` uses the launch profile named by `default` (`qwen4`), and
+`plain_overrides` assigns per-agent models as on Callisto: Muse for research,
+reasoning, reviews, code review and bugfix, and gpt-oss for `/fixgrammar` and
+`/transcribe`. Plain OpenCode therefore expects the matching tunnels to be open.
+An explicit `llm use` binds every agent to the selected engine.
 
 `/fixgrammar` sends its editing requests to the session engine through
-Ollama’s native chat API or the llama.cpp/Basalt OpenAI-compatible API.
+Ollama’s native chat API or Basalt’s OpenAI-compatible API.
 `/transcribe` continues to use local Whisper.
 
-Server logs on callisto: `~/.llama-server.log` and `~/.basalt-server.log`. To
-watch a server start, use `ssh callisto tmux attach -t llama` (or `-t basalt`).
+Server logs on callisto: `~/.basalt-server.log` and `~/.ollama-serve.log`. To
+watch a server start, use `ssh callisto tmux attach -t basalt` (or `-t ollama`).
 
 ### The older names
 
@@ -101,7 +98,7 @@ These still work, and now call `llm`:
 
 | Old                          | Now                     |
 |------------------------------|-------------------------|
-| `ollama_tunnel`              | `llm up ollama`         |
+| `ollama_tunnel`              | `llm up tools`          |
 | `llama_tunnel [model]`       | `llm up [model]` (default qwen4) |
 | `opencode-llama [model] ...` | `llm use [model] ...` (default qwen4) |
 | `ollama_tunnel_stop`, `llama_tunnel_stop` | `llm down` |
@@ -133,17 +130,17 @@ Examples:
 
 ```sh
 # Another default model for one session
-OPENCODE_CONFIG_CONTENT='{"model":"ollama/qwen3.8-64k:latest"}' opencode --standalone
+OPENCODE_CONFIG_CONTENT='{"model":"basalt-muse/muse-glimmer-1.5"}' opencode --standalone
 
 # A saved profile: put only the keys that change in a file
 mkdir -p ~/.config/opencode/profiles
 cat > ~/.config/opencode/profiles/review.json <<'EOF'
-{ "model": "ollama/qwen3.8-64k:latest", "default_agent": "codereview" }
+{ "model": "basalt-muse/muse-glimmer-1.5", "default_agent": "codereview" }
 EOF
 OPENCODE_CONFIG=~/.config/opencode/profiles/review.json opencode --standalone
 
 # Settings for one repository: commit an opencode.json at its root
-echo '{ "model": "llamacpp/qwen4-35b-a3b" }' > ~/src/project/opencode.json
+echo '{ "model": "basalt/qwen4-basalt" }' > ~/src/project/opencode.json
 ```
 
 If OpenCode does not pick up a setting, `opencode debug config` lists the config
@@ -156,18 +153,17 @@ the model choices for plain OpenCode.
 
 | Agent               | Plain OpenCode model                      | Use                                   |
 |---------------------|----------------------------|---------------------------------------|
-| `research`          | qwen3.8-32k, `think`       | Discussion, notes and PDFs            |
-| `reason`            | qwen3.8-64k, `deep`        | Maths, proofs, algorithms             |
-| `reviewfast` / `reviewdeep` | qwen3.8-64k        | Peer review of a paper                |
-| `codereview`        | qwen3.8-64k, `think`       | Read-only review of diffs or files    |
-| `codereviewfast`    | gpt-oss-32k                | Fast read-only code review            |
-| `codereviewinkling` | inkling-2-mini (llama.cpp) | Second-opinion code review            |
-| `bugfix`            | qwen3.8-64k, `think`       | Fix bugs from command output          |
-| `grammar`, `transcribe` | gpt-oss-32k            | Back `/fixgrammar` and `/transcribe`  |
+| `research`          | muse-glimmer-1.5, `think`  | Discussion, notes and PDFs            |
+| `reason`            | muse-glimmer-1.5, `deep`   | Maths, proofs, algorithms             |
+| `review` / `reviewdeep` | muse-glimmer-1.5, `think` / `deep` | Peer review of a paper    |
+| `codereview`        | muse-glimmer-1.5, `think`  | Read-only review of diffs or files    |
+| `codereviewfast`    | qwen4-basalt               | Fast read-only code review            |
+| `bugfix`            | muse-glimmer-1.5, `think`  | Fix bugs from command output          |
+| `grammar`, `transcribe` | gpt-oss-32k, `low`     | Back `/fixgrammar` and `/transcribe`  |
 
 Slash commands (in `config/commands.json` under `command`) run an agent with a
 template: `/reviewfast`, `/reviewdeep`, `/codediff`, `/codereviewdeep`,
-`/codereviewfast`, `/codereviewinkling`, `/fixgrammar`, `/transcribe`.
+`/codereviewfast`, `/fixgrammar`, `/transcribe`.
 
 ### Adding an agent
 
@@ -191,8 +187,8 @@ an agent's `"variant"`, with `-m provider/model#variant`, or in the TUI.
 Add the model under `provider.<name>.models` in `config/providers.json`. For an
 OpenAI-compatible server, copy an existing provider block, then change
 `baseURL`, the model ID (the server's `--alias`) and `limit.context`. Keep
-`limit.context` the same as the server's context size (`LLAMA_CTX` / `BASALT_CTX`
-in the start scripts, 65536 by default). If the tunnel goes through a new port,
+`limit.context` the same as the server's context size (`BASALT_CTX` in the
+start scripts, 65536 by default). If the tunnel goes through a new port,
 add the engine to `_llm_engine` in `util.sh` (and to the `start` case of the
 callisto script inside `_llm_remote`).
 
@@ -209,9 +205,9 @@ themselves. To approve everything not explicitly denied for one run, pass
 | Symptom                                       | Fix                                                                 |
 |-----------------------------------------------|---------------------------------------------------------------------|
 | Not sure what is running                      | `llm status`                                                        |
-| `did not become ready` or `exited while starting` | Read the server log on callisto; `ssh callisto tmux attach -t basalt` (or `-t llama`) |
+| `did not become ready` or `exited while starting` | Read the server log on callisto; `ssh callisto tmux attach -t basalt` |
 | `tunnel open, server not answering`           | The engine was stopped, or another engine replaced it; `llm up <profile>` |
 | The connection dropped (Mac slept)            | Run `llm up <profile>` or `llm use <profile>` again; it reconnects    |
-| Ollama connection refused on Mac port 11435 | Run `llm use ollama` to start Callisto’s Ollama and open its tunnel |
+| Ollama connection refused on Mac port 11435 | Run `llm up tools` to start Callisto’s Ollama and open its tunnel |
 | A model or setting is missing in the session  | Run with `--standalone`, or run `opencode reload`                   |
 | `port ... is already in use` on callisto      | Someone else's server holds the port; `llm status` shows the listening ports |

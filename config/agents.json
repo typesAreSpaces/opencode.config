@@ -25,8 +25,7 @@
         "webfetch": "ask",
         "read_pdf": "allow",
         "websearch": "deny"
-      },
-      "temperature": 0.6
+      }
     },
     "reason": {
       "description": "Reason through math, proofs and algorithms.",
@@ -46,11 +45,10 @@
         },
         "webfetch": "deny",
         "read_pdf": "allow"
-      },
-      "temperature": 0.6
+      }
     },
-    "reviewfast": {
-      "description": "Review a paper with standard thinking.",
+    "review": {
+      "description": "Review a paper with high thinking.",
       "mode": "primary",
       "variant": "think",
       "prompt": "{file:./prompts/paper-review.md}",
@@ -68,11 +66,10 @@
         },
         "webfetch": "ask",
         "read_pdf": "allow"
-      },
-      "temperature": 0.6
+      }
     },
     "reviewdeep": {
-      "description": "Review a paper with deep thinking.",
+      "description": "Review a paper with maximum thinking.",
       "mode": "primary",
       "variant": "deep",
       "prompt": "{file:./prompts/paper-review.md}",
@@ -90,8 +87,7 @@
         },
         "webfetch": "ask",
         "read_pdf": "allow"
-      },
-      "temperature": 0.6
+      }
     },
     "codereview": {
       "description": "Review diffs, branches, commits or files for bugs. Read-only.",
@@ -99,8 +95,6 @@
       "variant": "think",
       "prompt": "{file:./prompts/code-review.md}",
       "color": "#10b981",
-      "temperature": 0.6,
-      "top_p": 0.95,
       "permission": {
         "edit": "deny",
         "bash": {
@@ -130,39 +124,6 @@
       "mode": "primary",
       "prompt": "{file:./prompts/code-review.md}",
       "color": "#10b981",
-      "temperature": 0.6,
-      "top_p": 0.95,
-      "permission": {
-        "edit": "deny",
-        "bash": {
-          "*": "deny",
-          "git diff*": "allow",
-          "git show*": "allow",
-          "git log*": "allow",
-          "git status*": "allow",
-          "git branch*": "allow",
-          "git blame*": "allow",
-          "git rev-parse*": "allow",
-          "git merge-base*": "allow",
-          "ls *": "allow",
-          "wc *": "allow",
-          "head *": "allow",
-          "grep *": "allow",
-          "rg *": "allow",
-          "find *": "allow"
-        },
-        "webfetch": "deny",
-        "read_pdf": "allow",
-        "websearch": "deny"
-      }
-    },
-    "codereviewinkling": {
-      "description": "Give a second opinion on correctness, idioms and efficiency. Read-only.",
-      "mode": "primary",
-      "prompt": "{file:./prompts/code-review.md}",
-      "color": "#10b981",
-      "temperature": 0.6,
-      "top_p": 0.95,
       "permission": {
         "edit": "deny",
         "bash": {

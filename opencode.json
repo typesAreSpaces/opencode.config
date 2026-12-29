@@ -26,8 +26,7 @@
         "read_pdf": "allow",
         "websearch": "deny"
       },
-      "temperature": 0.6,
-      "model": "ollama/qwen3.8-32k:latest"
+      "model": "basalt-muse/muse-glimmer-1.5"
     },
     "reason": {
       "description": "Reason through math, proofs and algorithms.",
@@ -48,11 +47,10 @@
         "webfetch": "deny",
         "read_pdf": "allow"
       },
-      "temperature": 0.6,
-      "model": "ollama/qwen3.8-64k:latest"
+      "model": "basalt-muse/muse-glimmer-1.5"
     },
-    "reviewfast": {
-      "description": "Review a paper with standard thinking.",
+    "review": {
+      "description": "Review a paper with high thinking.",
       "mode": "primary",
       "variant": "think",
       "prompt": "{file:./prompts/paper-review.md}",
@@ -71,11 +69,10 @@
         "webfetch": "ask",
         "read_pdf": "allow"
       },
-      "temperature": 0.6,
-      "model": "ollama/qwen3.8-64k:latest"
+      "model": "basalt-muse/muse-glimmer-1.5"
     },
     "reviewdeep": {
-      "description": "Review a paper with deep thinking.",
+      "description": "Review a paper with maximum thinking.",
       "mode": "primary",
       "variant": "deep",
       "prompt": "{file:./prompts/paper-review.md}",
@@ -94,8 +91,7 @@
         "webfetch": "ask",
         "read_pdf": "allow"
       },
-      "temperature": 0.6,
-      "model": "ollama/qwen3.8-64k:latest"
+      "model": "basalt-muse/muse-glimmer-1.5"
     },
     "codereview": {
       "description": "Review diffs, branches, commits or files for bugs. Read-only.",
@@ -103,8 +99,6 @@
       "variant": "think",
       "prompt": "{file:./prompts/code-review.md}",
       "color": "#10b981",
-      "temperature": 0.6,
-      "top_p": 0.95,
       "permission": {
         "edit": "deny",
         "bash": {
@@ -128,15 +122,13 @@
         "read_pdf": "allow",
         "websearch": "deny"
       },
-      "model": "ollama/qwen3.8-64k:latest"
+      "model": "basalt-muse/muse-glimmer-1.5"
     },
     "codereviewfast": {
       "description": "Run a quick read-only code review.",
       "mode": "primary",
       "prompt": "{file:./prompts/code-review.md}",
       "color": "#10b981",
-      "temperature": 0.6,
-      "top_p": 0.95,
       "permission": {
         "edit": "deny",
         "bash": {
@@ -160,39 +152,7 @@
         "read_pdf": "allow",
         "websearch": "deny"
       },
-      "model": "ollama/gpt-oss-32k:latest"
-    },
-    "codereviewinkling": {
-      "description": "Give a second opinion on correctness, idioms and efficiency. Read-only.",
-      "mode": "primary",
-      "prompt": "{file:./prompts/code-review.md}",
-      "color": "#10b981",
-      "temperature": 0.6,
-      "top_p": 0.95,
-      "permission": {
-        "edit": "deny",
-        "bash": {
-          "*": "deny",
-          "git diff*": "allow",
-          "git show*": "allow",
-          "git log*": "allow",
-          "git status*": "allow",
-          "git branch*": "allow",
-          "git blame*": "allow",
-          "git rev-parse*": "allow",
-          "git merge-base*": "allow",
-          "ls *": "allow",
-          "wc *": "allow",
-          "head *": "allow",
-          "grep *": "allow",
-          "rg *": "allow",
-          "find *": "allow"
-        },
-        "webfetch": "deny",
-        "read_pdf": "allow",
-        "websearch": "deny"
-      },
-      "model": "llamacpp-inkling/inkling-2-mini"
+      "model": "basalt/qwen4-basalt"
     },
     "grammar": {
       "description": "Fix grammar and typos in place for /fixgrammar.",
@@ -224,13 +184,13 @@
     },
     "bugfix": {
       "variant": "think",
-      "model": "ollama/qwen3.8-64k:latest"
+      "model": "basalt-muse/muse-glimmer-1.5"
     }
   },
   "command": {
     "reviewfast": {
-      "description": "Peer-review a paper, medium thinking: /reviewfast path/to/paper.pdf [venue or focus]",
-      "agent": "reviewfast",
+      "description": "Peer-review a paper, high thinking: /reviewfast path/to/paper.pdf [venue or focus]",
+      "agent": "review",
       "template": "Write a full peer review of the paper at: $ARGUMENTS\nRead the entire paper first with the read_pdf tool, about 8 pages per call (firstPage/lastPage), keeping brief notes of key claims, methods and results as you go. Then follow your review structure."
     },
     "reviewdeep": {
@@ -251,11 +211,6 @@
     "codereviewfast": {
       "description": "Review a file as it stands, quick review: /codereviewfast path/to/file [focus]",
       "agent": "codereviewfast",
-      "template": "Review the following file as it currently stands: $ARGUMENTS\n(The first word is the file path; anything after it is an optional focus. If no path is given, ask me which file to review instead of guessing.)\n\nThis is a standalone review of the current contents only. Do NOT compare against other versions: do not run git diff, git show, git log or git blame, and do not treat any part of the file as a \"change\". Ignore the diff-gathering steps in your instructions.\n\nRead the whole file with the read tool (in chunks if it is long). Read the definitions it depends on (imports, called functions, referenced lemmas) where needed to judge correctness, but only report findings located in this file. Verify every finding, then write the review in your output format, with the Summary describing what the file does instead of what a change does."
-    },
-    "codereviewinkling": {
-      "description": "Review a file as it stands, second opinion on idioms and efficiency: /codereviewinkling path/to/file [focus]",
-      "agent": "codereviewinkling",
       "template": "Review the following file as it currently stands: $ARGUMENTS\n(The first word is the file path; anything after it is an optional focus. If no path is given, ask me which file to review instead of guessing.)\n\nThis is a standalone review of the current contents only. Do NOT compare against other versions: do not run git diff, git show, git log or git blame, and do not treat any part of the file as a \"change\". Ignore the diff-gathering steps in your instructions.\n\nRead the whole file with the read tool (in chunks if it is long). Read the definitions it depends on (imports, called functions, referenced lemmas) where needed to judge correctness, but only report findings located in this file. Verify every finding, then write the review in your output format, with the Summary describing what the file does instead of what a change does."
     },
     "fixgrammar": {
@@ -315,7 +270,7 @@
       },
       "models": {
         "gpt-oss-32k:latest": {
-          "name": "gpt-oss 20B (32k ctx) - fast workhorse, reliable tools (~165 tok/s)",
+          "name": "gpt-oss 20B (32k ctx) - /fixgrammar and /transcribe",
           "tool_call": true,
           "reasoning": true,
           "limit": {
@@ -327,99 +282,20 @@
               "reasoningEffort": "low"
             }
           }
-        },
-        "qwen3.8-64k:latest": {
-          "name": "Qwen3.8 27B (64k ctx) - deep reasoning, reviews, long docs (~19 tok/s)",
-          "tool_call": true,
-          "reasoning": true,
-          "attachment": true,
-          "modalities": {
-            "input": [
-              "text",
-              "image"
-            ],
-            "output": [
-              "text"
-            ]
-          },
-          "limit": {
-            "context": 65536,
-            "output": 24576
-          },
-          "variants": {
-            "fast": {
-              "reasoningEffort": "none"
-            },
-            "think": {
-              "reasoningEffort": "medium"
-            },
-            "deep": {
-              "reasoningEffort": "xhigh"
-            }
-          }
-        },
-        "qwen3.8-32k:latest": {
-          "name": "Qwen3.8 27B (32k ctx) - research, hard coding (~19 tok/s)",
-          "tool_call": true,
-          "reasoning": true,
-          "attachment": true,
-          "modalities": {
-            "input": [
-              "text",
-              "image"
-            ],
-            "output": [
-              "text"
-            ]
-          },
-          "limit": {
-            "context": 32768,
-            "output": 8192
-          },
-          "variants": {
-            "fast": {
-              "reasoningEffort": "none"
-            },
-            "think": {
-              "reasoningEffort": "medium"
-            },
-            "deep": {
-              "reasoningEffort": "xhigh"
-            }
-          }
-        },
-        "mimo-v2.6-64k:latest": {
-          "name": "MiMo V2.6 9B (64k ctx) - fastest, quick Q&A; unreliable tool args (~130 tok/s)",
-          "tool_call": true,
-          "reasoning": true,
-          "attachment": true,
-          "modalities": {
-            "input": [
-              "text",
-              "image"
-            ],
-            "output": [
-              "text"
-            ]
-          },
-          "limit": {
-            "context": 65536,
-            "output": 16384
-          }
         }
       }
     },
-    "llamacpp": {
+    "basalt": {
       "npm": "@ai-sdk/openai-compatible",
-      "name": "llama.cpp (Callisto)",
+      "name": "Basalt (Callisto)",
       "options": {
-        "baseURL": "http://127.0.0.1:8080/v1",
+        "baseURL": "http://127.0.0.1:8082/v1",
         "timeout": 3600000,
         "headerTimeout": 1800000
       },
       "models": {
-        "qwen4-35b-a3b": {
-          "name": "Qwen4 35B-A3B (64k ctx) - agentic coding (~110-120 tok/s)",
+        "qwen4-basalt": {
+          "name": "Qwen4 35B-A3B on Basalt (64k ctx) - everyday coding, quick questions, long sessions",
           "tool_call": true,
           "reasoning": true,
           "interleaved": {
@@ -446,49 +322,39 @@
         }
       }
     },
-    "llamacpp-inkling": {
+    "basalt-muse": {
       "npm": "@ai-sdk/openai-compatible",
-      "name": "llama.cpp Inkling (Callisto)",
+      "name": "Basalt Muse (Callisto)",
       "options": {
-        "baseURL": "http://127.0.0.1:8081/v1",
+        "baseURL": "http://127.0.0.1:8083/v1",
         "timeout": 3600000,
         "headerTimeout": 1800000
       },
       "models": {
-        "inkling-2-mini": {
-          "name": "Inkling 2 Mini 26B-A5B (64k ctx) - code review (~90-115 tok/s)",
+        "muse-glimmer-1.5": {
+          "name": "Muse Glimmer 1.5 30B on Basalt (64k ctx) - hard coding, math, research, reviews, images",
           "tool_call": true,
           "reasoning": true,
-          "limit": {
-            "context": 65536,
-            "output": 16384
-          }
-        }
-      }
-    },
-    "basalt": {
-      "npm": "@ai-sdk/openai-compatible",
-      "name": "Basalt (Callisto)",
-      "options": {
-        "baseURL": "http://127.0.0.1:8082/v1",
-        "timeout": 3600000,
-        "headerTimeout": 1800000
-      },
-      "models": {
-        "qwen4-basalt": {
-          "name": "Qwen4 35B-A3B on Basalt (64k ctx)",
-          "tool_call": true,
-          "reasoning": true,
+          "attachment": true,
+          "modalities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
           "interleaved": {
             "field": "reasoning_content"
           },
           "limit": {
             "context": 65536,
-            "output": 16384
+            "output": 32768
           },
           "variants": {
             "fast": {
-              "reasoningEffort": "none"
+              "reasoningEffort": "low"
             },
             "low": {
               "reasoningEffort": "low"
@@ -504,6 +370,6 @@
       }
     }
   },
-  "model": "ollama/gpt-oss-32k:latest",
-  "small_model": "ollama/mimo-v2.6-64k:latest"
+  "model": "basalt/qwen4-basalt",
+  "small_model": "basalt/qwen4-basalt"
 }

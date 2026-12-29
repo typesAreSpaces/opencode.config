@@ -1,8 +1,8 @@
 {
   "command": {
     "reviewfast": {
-      "description": "Peer-review a paper, medium thinking: /reviewfast path/to/paper.pdf [venue or focus]",
-      "agent": "reviewfast",
+      "description": "Peer-review a paper, high thinking: /reviewfast path/to/paper.pdf [venue or focus]",
+      "agent": "review",
       "template": "Write a full peer review of the paper at: $ARGUMENTS\nRead the entire paper first with the read_pdf tool, about 8 pages per call (firstPage/lastPage), keeping brief notes of key claims, methods and results as you go. Then follow your review structure."
     },
     "reviewdeep": {
@@ -23,11 +23,6 @@
     "codereviewfast": {
       "description": "Review a file as it stands, quick review: /codereviewfast path/to/file [focus]",
       "agent": "codereviewfast",
-      "template": "Review the following file as it currently stands: $ARGUMENTS\n(The first word is the file path; anything after it is an optional focus. If no path is given, ask me which file to review instead of guessing.)\n\nThis is a standalone review of the current contents only. Do NOT compare against other versions: do not run git diff, git show, git log or git blame, and do not treat any part of the file as a \"change\". Ignore the diff-gathering steps in your instructions.\n\nRead the whole file with the read tool (in chunks if it is long). Read the definitions it depends on (imports, called functions, referenced lemmas) where needed to judge correctness, but only report findings located in this file. Verify every finding, then write the review in your output format, with the Summary describing what the file does instead of what a change does."
-    },
-    "codereviewinkling": {
-      "description": "Review a file as it stands, second opinion on idioms and efficiency: /codereviewinkling path/to/file [focus]",
-      "agent": "codereviewinkling",
       "template": "Review the following file as it currently stands: $ARGUMENTS\n(The first word is the file path; anything after it is an optional focus. If no path is given, ask me which file to review instead of guessing.)\n\nThis is a standalone review of the current contents only. Do NOT compare against other versions: do not run git diff, git show, git log or git blame, and do not treat any part of the file as a \"change\". Ignore the diff-gathering steps in your instructions.\n\nRead the whole file with the read tool (in chunks if it is long). Read the definitions it depends on (imports, called functions, referenced lemmas) where needed to judge correctness, but only report findings located in this file. Verify every finding, then write the review in your output format, with the Summary describing what the file does instead of what a change does."
     },
     "fixgrammar": {

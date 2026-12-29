@@ -4,7 +4,7 @@ import { homedir } from "node:os"
 import path from "node:path"
 
 // ---- Tunables (env overrides) -------------------------------------------------
-// The launcher supplies an OpenAI-compatible endpoint for llama.cpp and Basalt.
+// The launcher supplies an OpenAI-compatible endpoint for Basalt.
 // Do NOT pass num_ctx: changing it forces Ollama to reload the model.
 const HOST = (process.env.OLLAMA_HOST ?? "http://127.0.0.1:11435").replace(/\/$/, "").replace(/^(?!https?:\/\/)/, "http://")
 const baseURL = process.env.FIXGRAMMAR_BASE_URL?.replace(/\/$/, "")
