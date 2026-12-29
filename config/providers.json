@@ -10,106 +10,27 @@
       },
       "models": {
         "gpt-oss-32k:latest": {
-          "name": "gpt-oss 20B (32k ctx) - fast workhorse, reliable tools (~165 tok/s)",
+          "name": "gpt-oss 20B (32k ctx) - /fixgrammar and /transcribe",
           "tool_call": true,
           "reasoning": true,
           "limit": {
             "context": 32768,
             "output": 8192
-          }
-        },
-        "qwen3.8-64k:latest": {
-          "name": "Qwen3.8 27B (64k ctx) - deep reasoning, reviews, long docs (~19 tok/s)",
-          "tool_call": true,
-          "reasoning": true,
-          "attachment": true,
-          "modalities": {
-            "input": [
-              "text",
-              "image"
-            ],
-            "output": [
-              "text"
-            ]
-          },
-          "limit": {
-            "context": 65536,
-            "output": 24576
-          },
-          "variants": {
-            "fast": {
-              "reasoningEffort": "none"
-            },
-            "think": {
-              "reasoningEffort": "medium"
-            },
-            "deep": {
-              "reasoningEffort": "xhigh"
-            }
-          }
-        },
-        "qwen3.8-32k:latest": {
-          "name": "Qwen3.8 27B (32k ctx) - research, hard coding (~19 tok/s)",
-          "tool_call": true,
-          "reasoning": true,
-          "attachment": true,
-          "modalities": {
-            "input": [
-              "text",
-              "image"
-            ],
-            "output": [
-              "text"
-            ]
-          },
-          "limit": {
-            "context": 32768,
-            "output": 8192
-          },
-          "variants": {
-            "fast": {
-              "reasoningEffort": "none"
-            },
-            "think": {
-              "reasoningEffort": "medium"
-            },
-            "deep": {
-              "reasoningEffort": "xhigh"
-            }
-          }
-        },
-        "mimo-v2.6-64k:latest": {
-          "name": "MiMo V2.6 9B (64k ctx) - fastest, quick Q&A; unreliable tool args (~130 tok/s)",
-          "tool_call": true,
-          "reasoning": true,
-          "attachment": true,
-          "modalities": {
-            "input": [
-              "text",
-              "image"
-            ],
-            "output": [
-              "text"
-            ]
-          },
-          "limit": {
-            "context": 65536,
-            "output": 16384
           }
         }
       }
     },
-    "llamacpp": {
+    "basalt": {
       "npm": "@ai-sdk/openai-compatible",
-      "name": "llama.cpp (local)",
+      "name": "Basalt (local)",
       "options": {
-        "baseURL": "http://127.0.0.1:8080/v1",
+        "baseURL": "http://127.0.0.1:8082/v1",
         "timeout": 3600000,
         "headerTimeout": 1800000
       },
       "models": {
-        "qwen4-35b-a3b": {
-          "name": "Qwen4 35B-A3B (64k ctx) - agentic coding (~110-120 tok/s)",
+        "qwen4-basalt": {
+          "name": "Qwen4 35B-A3B on Basalt (64k ctx) - everyday coding, quick questions, long sessions",
           "tool_call": true,
           "reasoning": true,
           "interleaved": {
@@ -136,49 +57,39 @@
         }
       }
     },
-    "llamacpp-inkling": {
+    "basalt-muse": {
       "npm": "@ai-sdk/openai-compatible",
-      "name": "llama.cpp Inkling (local)",
+      "name": "Basalt Muse (local)",
       "options": {
-        "baseURL": "http://127.0.0.1:8081/v1",
+        "baseURL": "http://127.0.0.1:8083/v1",
         "timeout": 3600000,
         "headerTimeout": 1800000
       },
       "models": {
-        "inkling-2-mini": {
-          "name": "Inkling 2 Mini 26B-A5B (64k ctx) - code review (~90-115 tok/s)",
+        "muse-glimmer-1.5": {
+          "name": "Muse Glimmer 1.5 30B on Basalt (64k ctx) - hard coding, math, research, reviews, images",
           "tool_call": true,
           "reasoning": true,
-          "limit": {
-            "context": 65536,
-            "output": 16384
-          }
-        }
-      }
-    },
-    "basalt": {
-      "npm": "@ai-sdk/openai-compatible",
-      "name": "Basalt (local)",
-      "options": {
-        "baseURL": "http://127.0.0.1:8082/v1",
-        "timeout": 3600000,
-        "headerTimeout": 1800000
-      },
-      "models": {
-        "qwen4-basalt": {
-          "name": "Qwen4 35B-A3B on Basalt (64k ctx)",
-          "tool_call": true,
-          "reasoning": true,
+          "attachment": true,
+          "modalities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
           "interleaved": {
             "field": "reasoning_content"
           },
           "limit": {
             "context": 65536,
-            "output": 16384
+            "output": 32768
           },
           "variants": {
             "fast": {
-              "reasoningEffort": "none"
+              "reasoningEffort": "low"
             },
             "low": {
               "reasoningEffort": "low"

@@ -4,9 +4,9 @@
       "disable": true
     },
     "research": {
-      "description": "Research discussion partner (Qwen3.8, medium thinking). Reads notes/PDFs (via read_pdf); writes files only when asked.",
+      "description": "Research discussion partner (Muse, high thinking). Reads notes/PDFs (via read_pdf); writes files only when asked.",
       "mode": "primary",
-      "model": "ollama/qwen3.8-64k:latest",
+      "model": "basalt-muse/muse-glimmer-1.5",
       "variant": "think",
       "prompt": "{file:./prompts/research.md}",
       "color": "#3b82f6",
@@ -23,13 +23,12 @@
         },
         "webfetch": "ask",
         "read_pdf": "allow"
-      },
-      "temperature": 0.6
+      }
     },
     "reason": {
-      "description": "Careful step-by-step reasoning for math, proofs, algorithms (Qwen3.8, maximum thinking).",
+      "description": "Careful step-by-step reasoning for math, proofs, algorithms (Muse, maximum thinking).",
       "mode": "primary",
-      "model": "ollama/qwen3.8-64k:latest",
+      "model": "basalt-muse/muse-glimmer-1.5",
       "variant": "deep",
       "prompt": "{file:./prompts/reason.md}",
       "color": "#a855f7",
@@ -44,13 +43,12 @@
         "webfetch": "deny",
         "websearch": "deny",
         "read_pdf": "allow"
-      },
-      "temperature": 0.6
+      }
     },
-    "reviewfast": {
-      "description": "Structured peer review of a paper (Qwen3.8, medium thinking - faster). Reads PDFs with the read_pdf tool.",
+    "review": {
+      "description": "Structured peer review of a paper (Muse, high thinking). Reads PDFs with the read_pdf tool.",
       "mode": "primary",
-      "model": "ollama/qwen3.8-64k:latest",
+      "model": "basalt-muse/muse-glimmer-1.5",
       "variant": "think",
       "prompt": "{file:./prompts/paper-review.md}",
       "color": "#f59e0b",
@@ -67,13 +65,12 @@
         },
         "webfetch": "ask",
         "read_pdf": "allow"
-      },
-      "temperature": 0.6
+      }
     },
     "reviewdeep": {
-      "description": "Structured peer review of a paper (Qwen3.8, maximum thinking - slow, thorough). Reads PDFs with the read_pdf tool.",
+      "description": "Structured peer review of a paper (Muse, maximum thinking - slower, thorough). Reads PDFs with the read_pdf tool.",
       "mode": "primary",
-      "model": "ollama/qwen3.8-64k:latest",
+      "model": "basalt-muse/muse-glimmer-1.5",
       "variant": "deep",
       "prompt": "{file:./prompts/paper-review.md}",
       "color": "#f59e0b",
@@ -90,18 +87,15 @@
         },
         "webfetch": "ask",
         "read_pdf": "allow"
-      },
-      "temperature": 0.6
+      }
     },
     "codereview": {
-      "description": "Code reviewer (Qwen3.8, medium thinking, 64k ctx). Read-only: reviews diffs, branches, commits or paths for bugs.",
+      "description": "Code reviewer (Muse, high thinking, 64k ctx). Read-only: reviews diffs, branches, commits or paths for bugs.",
       "mode": "primary",
-      "model": "ollama/qwen3.8-64k:latest",
+      "model": "basalt-muse/muse-glimmer-1.5",
       "variant": "think",
       "prompt": "{file:./prompts/code-review.md}",
       "color": "#10b981",
-      "temperature": 0.6,
-      "top_p": 0.95,
       "permission": {
         "edit": "deny",
         "bash": {

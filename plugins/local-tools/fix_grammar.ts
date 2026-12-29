@@ -229,7 +229,7 @@ export default {
           if (context.abort.aborted) throw e
           failed++
           if (/ECONNREFUSED|fetch failed/i.test(String(e?.cause ?? e?.message ?? e)))
-            throw new Error(`cannot reach Ollama at ${HOST} (is \`ollama serve\` running?)`)
+            throw new Error(`cannot reach Ollama at ${HOST} (start opencode with \`llm use tools\`)`)
         }
         context.metadata({ title: `fixgrammar: ${++done}/${todo.length} chunks` })
       })
