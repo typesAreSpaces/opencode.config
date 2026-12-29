@@ -2,6 +2,8 @@
   "permission": {
     "external_directory": "ask",
     "websearch": "ask",
+    "z3_solve": "deny",
+    "wolfram_eval": "deny",
     "execute": "deny",
     "opencode_*": "deny",
     "automation_*": "deny",

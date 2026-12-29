@@ -21,7 +21,7 @@ Branches include `macos` (this machine), `callisto` and `main`. The macOS config
 | `plugins/local-tools` | Plugin that registers the tools above                                         |
 | `service.json`        | Credentials for the background service. Keep it private.                      |
 
-Edit the matching JSON file in `config/`, then run `make` from this directory. The builder resolves the default engine and writes its agent models into the global configuration. Commit the generated `opencode.json` alongside the source changes so a fresh checkout is ready to use. OpenCode loads Markdown files in `agents/` and prompt references directly.
+Run `make` from this directory after a fresh checkout and after editing a JSON file in `config/`. It installs the locked dependencies for the local tools plugin and builds the configuration. The builder resolves the default engine and writes its agent models into the global configuration. Commit the generated `opencode.json` alongside the source changes so a fresh checkout is ready to use. OpenCode loads Markdown files in `agents/` and prompt references directly.
 
 ## Where the models run
 
@@ -74,6 +74,8 @@ stops llama.cpp, waits for the GPU memory, then starts Basalt.
 from `config/engines.json`. Agent names, prompts, permissions and slash
 commands stay consistent. For example, start `llm use basalt` and run
 `/reviewdeep paper.pdf`, or use the same command in `llm use qwen4`.
+
+The research and reason agents can call `z3_solve` for SMT-LIB constraints and `wolfram_eval` for symbolic algebra on the Mac with any configured engine. Wolfram evaluations ask for approval and require a licensed local kernel.
 
 Each launch profile needs only a `model`. Set `small_model` or `agent_model` when
 their defaults differ, and use `overrides` for individual agents. Ollama

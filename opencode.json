@@ -10,6 +10,8 @@
       "prompt": "{file:./prompts/research.md}",
       "color": "#3b82f6",
       "permission": {
+        "z3_solve": "allow",
+        "wolfram_eval": "ask",
         "edit": "ask",
         "bash": {
           "*": "deny",
@@ -34,6 +36,8 @@
       "prompt": "{file:./prompts/reason.md}",
       "color": "#a855f7",
       "permission": {
+        "z3_solve": "allow",
+        "wolfram_eval": "ask",
         "edit": "deny",
         "bash": {
           "*": "deny",
@@ -271,6 +275,8 @@
   "permission": {
     "external_directory": "ask",
     "websearch": "ask",
+    "z3_solve": "deny",
+    "wolfram_eval": "deny",
     "execute": "deny",
     "opencode_*": "deny",
     "automation_*": "deny",

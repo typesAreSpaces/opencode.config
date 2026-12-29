@@ -6,7 +6,9 @@ import transcribe from "../../tools/transcribe.ts"
 import tts_file from "../../tools/tts_file.ts"
 import voice_clone from "../../tools/voice_clone.ts"
 
-const localTools = { read_pdf, fix_grammar, transcribe, tts_file, voice_clone }
+import { z3_solve, wolfram_eval } from "./solvers.ts"
+
+const localTools = { read_pdf, fix_grammar, transcribe, tts_file, voice_clone, z3_solve, wolfram_eval }
 
 export default {
   id: "local-tools",
